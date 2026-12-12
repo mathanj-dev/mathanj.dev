@@ -1,8 +1,8 @@
 ---
 /**
- * Temporary holding page for milestone 1. It proves the pipeline end to end
- * (layout, tokens, fonts, both themes) and is replaced by the real home page
- * in the remaining-pages milestone.
+ * Temporary holding page. It is replaced by the real home page (hero
+ * diagram, featured case studies, recent writing) in the remaining-pages
+ * milestone.
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { site } from "@/config/site";
@@ -12,24 +12,11 @@ import { site } from "@/config/site";
   description={`${site.name}, ${site.headline}. Portfolio and engineering writing, coming soon.`}
 >
   <section class="hero container" aria-labelledby="hero-title">
-    <p class="brand">
-      <span class="mark" aria-hidden="true"></span>
-      {site.shortName}
-    </p>
     <h1 id="hero-title">{site.name}</h1>
     <p class="headline">{site.headline}</p>
     <p class="status">
       Case studies and engineering writing are on their way. This page is a
       placeholder while the site is built.
-    </p>
-    <p class="links">
-      <a
-        href="https://github.com/mathanj-dev"
-        rel="me noopener noreferrer"
-        target="_blank"
-      >
-        GitHub<span class="visually-hidden"> (opens in a new tab)</span>
-      </a>
     </p>
   </section>
 </BaseLayout>
@@ -38,23 +25,7 @@ import { site } from "@/config/site";
   .hero {
     display: grid;
     gap: var(--space-4);
-    padding-block: var(--space-section);
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-meta);
-    color: var(--color-muted);
-  }
-
-  .mark {
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
-    background: var(--color-accent);
+    padding-block: var(--space-section) 0;
   }
 
   h1 {
@@ -75,11 +46,5 @@ import { site } from "@/config/site";
     color: var(--color-muted);
     font-size: var(--text-prose);
     line-height: var(--leading-prose);
-  }
-
-  .links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap-target);
   }
 </style>

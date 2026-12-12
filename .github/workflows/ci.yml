@@ -16,7 +16,7 @@ jobs:
   quality-gate:
     name: Quality gate
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,3 +41,25 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      # axe on every page in both themes, keyboard and theme behaviour,
+      # no sideways scroll at 360/768/1024/1440, internal links, JS budget.
+      - name: End-to-end and accessibility
+        run: npm run test:e2e
+
+      # Mobile Lighthouse on the home page: performance 95+, the rest 100.
+      - name: Lighthouse
+        run: npm run lighthouse
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            playwright-report/
+            .lighthouseci/
+          retention-days: 7

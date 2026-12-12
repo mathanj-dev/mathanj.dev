@@ -1,0 +1,105 @@
+---
+/**
+ * The site's one button style. Renders a link when given an href, otherwise
+ * a <button>. Primary is ink on paper, outline is a 1.5px ink border, quiet
+ * is text only. Every variant keeps a 44px tap target.
+ */
+type Variant = "primary" | "outline" | "quiet";
+
+interface Props {
+  variant?: Variant;
+  href?: string;
+  /** Marks a file link as a download, e.g. the resume PDF. */
+  download?: boolean;
+  /** Analytics event name; wired to Umami in the analytics milestone. */
+  trackEvent?: string;
+  type?: "button" | "submit";
+  class?: string;
+  ariaLabel?: string;
+}
+
+const {
+  variant = "primary",
+  href,
+  download = false,
+  trackEvent,
+  type = "button",
+  class: className,
+  ariaLabel,
+} = Astro.props;
+
+const classes = ["btn", `btn--${variant}`, className];
+const shared = {
+  "aria-label": ariaLabel,
+  "data-umami-event": trackEvent,
+};
+---
+
+{href ? (
+  <a
+    class:list={classes}
+    href={href}
+    download={download || undefined}
+    {...shared}
+  >
+    <slot />
+  </a>
+) : (
+  <button class:list={classes} type={type} {...shared}>
+    <slot />
+  </button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--tap-target);
+    padding-inline: var(--space-4);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-control);
+    font-weight: 500;
+    font-size: var(--text-ui);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast),
+      border-color var(--duration-fast),
+      color var(--duration-fast);
+  }
+
+  .btn--primary {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+
+  .btn--primary:hover {
+    background: var(--color-accent-text);
+    color: var(--color-bg);
+  }
+
+  .btn--outline {
+    background: transparent;
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .btn--outline:hover {
+    border-color: var(--color-accent-text);
+    color: var(--color-accent-text);
+  }
+
+  .btn--quiet {
+    background: transparent;
+    color: var(--color-ink);
+    padding-inline: var(--space-2);
+  }
+
+  .btn--quiet:hover {
+    color: var(--color-accent-text);
+  }
+</style>
