@@ -58,3 +58,9 @@ pull requests. No Cloudflare credentials are stored in GitHub.
 The site follows the OS colour scheme. A visitor's explicit choice is stored in
 `localStorage` under `theme` (`light` or `dark`) and applied by an inline script
 in `<head>` before first paint, so dark mode never flashes white.
+
+## License
+
+Code is under the [MIT License](LICENSE). The site's content (writing, case
+studies, diagrams, resume) is © Mathankumar Jayachandran, all rights reserved.
+See [LICENSE](LICENSE) for exactly which files are which.
