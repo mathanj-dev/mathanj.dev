@@ -1,0 +1,21 @@
+---
+/**
+ * The one place external links are made. Every link to another site opens
+ * in a new tab with rel="noopener noreferrer", and says so to screen
+ * readers. Pass rel="me" for links to Mathan's own profiles.
+ */
+interface Props {
+  href: string;
+  /** Extra rel tokens, e.g. "me" for profile links. */
+  rel?: string;
+  class?: string;
+}
+
+const { href, rel, class: className } = Astro.props;
+const relTokens = [rel, "noopener", "noreferrer"].filter(Boolean).join(" ");
+---
+
+<a class={className} href={href} rel={relTokens} target="_blank">
+  <slot />
+  <span class="visually-hidden"> (opens in a new tab)</span>
+</a>

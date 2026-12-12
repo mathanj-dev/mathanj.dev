@@ -1,0 +1,51 @@
+---
+/**
+ * Served by Cloudflare for any path with no file (wrangler.jsonc:
+ * not_found_handling "404-page"), with a 404 status.
+ */
+import Button from "@/components/ui/Button.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page not found"
+  description="This page does not exist. Go back to the home page of mathanj.dev."
+>
+  <section class="container not-found" aria-labelledby="page-title">
+    <p class="code">404</p>
+    <h1 id="page-title">Page not found</h1>
+    <p>
+      There is nothing at this address. It may have moved, or the link may be
+      mistyped.
+    </p>
+    <p>
+      <Button href="/">Go to the home page</Button>
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-section) 0;
+  }
+
+  .code {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    color: var(--color-muted);
+  }
+
+  h1 {
+    font-size: var(--text-title);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-title);
+  }
+
+  p {
+    max-width: 60ch;
+    font-size: var(--text-prose);
+    line-height: var(--leading-prose);
+  }
+</style>

@@ -1,6 +1,7 @@
 // Cloudflare Workers static assets. No Worker script runs: Cloudflare serves
 // the files in ./dist directly. Workers Builds (connected to this repo in the
-// Cloudflare dashboard) runs `npm run build` and deploys; previews per branch.
+// Cloudflare dashboard) runs `npm run build`, then `wrangler deploy` on main
+// and `wrangler preview` on every other branch.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "mathanj-dev",
@@ -10,4 +11,7 @@
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
   },
+  // Required by `wrangler preview` (non-production branch builds). Empty:
+  // previews inherit assets and compatibility settings from the top level.
+  "previews": {},
 }

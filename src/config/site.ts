@@ -6,6 +6,7 @@ export const site = {
   name: "Mathankumar Jayachandran",
   shortName: "mathanj.dev",
   headline: "Backend & Platform Engineer · Tech Lead",
+  location: "Coimbatore, India",
   locale: "en",
   /**
    * Until launch, every page asks search engines not to index it, so preview
@@ -14,3 +15,42 @@ export const site = {
    */
   indexable: false,
 } as const;
+
+export interface NavItem {
+  label: string;
+  href: string;
+}
+
+/** Primary navigation, in header order. */
+export const nav: readonly NavItem[] = [
+  { label: "Work", href: "/work" },
+  { label: "Writing", href: "/writing" },
+  { label: "About", href: "/about" },
+  { label: "Experience", href: "/experience" },
+  { label: "Contact", href: "/contact" },
+];
+
+/**
+ * Public profiles and contact. A profile left undefined is simply not
+ * rendered, so nothing links to an account that does not exist yet.
+ */
+export const profiles: {
+  github: string;
+  linkedin: string | undefined;
+} = {
+  github: "https://github.com/mathanj-dev",
+  // TODO: add once Mathan shares the LinkedIn URL.
+  linkedin: undefined,
+};
+
+/**
+ * The public address, kept in two parts so the full address never appears
+ * in the HTML. See EmailLink.astro.
+ */
+export const email = { user: "hello", domain: "mathanj.dev" } as const;
+
+/**
+ * Where the header's Resume button points. The PDF lands with the
+ * Experience page; until then the button leads to that page.
+ */
+export const resumeHref = "/experience";

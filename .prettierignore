@@ -3,3 +3,6 @@ dist/
 .wrangler/
 node_modules/
 package-lock.json
+.lighthouseci/
+playwright-report/
+test-results/

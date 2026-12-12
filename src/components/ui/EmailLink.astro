@@ -1,0 +1,32 @@
+---
+/**
+ * The public email address, assembled in the browser by email.ts so the
+ * whole address never appears in the HTML. With JavaScript off it reads
+ * "hello at mathanj dot dev" as plain text.
+ */
+import { email } from "@/config/site";
+
+interface Props {
+  /** Visible link text once JavaScript runs; defaults to the address. */
+  label?: string;
+  class?: string;
+}
+
+const { label, class: className } = Astro.props;
+const spoken = `${email.user} at ${email.domain.replaceAll(".", " dot ")}`;
+---
+
+<a
+  class:list={["email-link", className]}
+  data-email-user={email.user}
+  data-email-domain={email.domain}
+  data-email-label={label}
+>
+  {spoken}
+</a>
+
+<script>
+  import { revealEmailLinks } from "@/scripts/email";
+
+  revealEmailLinks();
+</script>
