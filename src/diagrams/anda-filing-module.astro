@@ -19,105 +19,62 @@ const { variant = "band", caption } = Astro.props;
 
 <Diagram
   title="Regulatory filing module"
-  alt="Regulatory users enter and review application data in the filing module. The module stores it in a structured data model and assembles it, with linked documents, into a submission package."
-  wideViewBox="0 0 910 220"
-  tallViewBox="0 0 360 360"
+  alt="Regulatory users enter filing data through the module. The module stores it in a structured data model and produces the filing output from it."
+  wideViewBox="0 0 910 170"
+  tallViewBox="0 0 360 300"
   variant={variant}
   caption={caption}
-  pending="a generic sketch, not the real design. Tell me the main parts of the module and I will redraw it."
+  pending="a generic sketch. Confirm the flow (questions in the PR) before this ships."
 >
-  <Box x={20} y={40} w={160} h={40} label="Regulatory user" />
-  <Box
-    x={250}
-    y={25}
-    w={180}
-    h={70}
-    label="Filing module"
-    sub="forms, review"
-  />
-  <Box
-    x={250}
-    y={145}
-    w={180}
-    h={60}
-    label="Data model"
-    sub="application, products"
-    accent
-  />
-  <Box x={510} y={145} w={150} h={60} label="Documents" />
-  <Box x={720} y={30} w={170} h={60} label="Submission" sub="package" />
+  <Box x={20} y={30} w={170} h={40} label="Regulatory user" />
+  <Box x={260} y={20} w={190} h={60} label="Filing module" />
+  <Box x={260} y={110} w={190} h={50} label="Data model" accent />
+  <Box x={700} y={20} w={190} h={60} label="Filing output" />
   <Arrow
     points={[
-      [180, 60],
-      [248, 60],
+      [190, 50],
+      [258, 50],
     ]}
   />
   <Arrow
     points={[
-      [340, 95],
-      [340, 143],
+      [355, 80],
+      [355, 108],
     ]}
     accent
+    both
   />
   <Arrow
     points={[
-      [508, 175],
-      [432, 175],
+      [450, 50],
+      [698, 50],
     ]}
-    label={{ x: 470, y: 165, text: "linked" }}
-  />
-  <Arrow
-    points={[
-      [430, 60],
-      [718, 60],
-    ]}
-    label={{ x: 574, y: 50, text: "assemble" }}
+    label={{ x: 574, y: 40, text: "produces" }}
   />
 
   <Fragment slot="tall">
-    <Box x={100} y={20} w={160} h={40} label="Regulatory user" />
-    <Box
-      x={90}
-      y={100}
-      w={180}
-      h={60}
-      label="Filing module"
-      sub="forms, review"
-    />
-    <Box
-      x={10}
-      y={210}
-      w={170}
-      h={60}
-      label="Data model"
-      sub="application, products"
-      accent
-    />
-    <Box x={200} y={210} w={150} h={60} label="Documents" />
-    <Box x={95} y={300} w={170} h={45} label="Submission" />
+    <Box x={95} y={20} w={170} h={40} label="Regulatory user" />
+    <Box x={85} y={95} w={190} h={50} label="Filing module" />
+    <Box x={10} y={200} w={160} h={50} label="Data model" accent />
+    <Box x={190} y={200} w={160} h={50} label="Filing output" />
     <Arrow
       points={[
         [180, 60],
-        [180, 98],
+        [180, 93],
       ]}
     />
     <Arrow
       points={[
-        [140, 160],
-        [100, 208],
+        [140, 145],
+        [100, 198],
       ]}
       accent
+      both
     />
     <Arrow
       points={[
-        [180, 160],
-        [180, 298],
-      ]}
-    />
-    <Arrow
-      points={[
-        [265, 270],
-        [240, 298],
+        [220, 145],
+        [260, 198],
       ]}
     />
   </Fragment>

@@ -19,12 +19,12 @@ const { variant = "band", caption } = Astro.props;
 
 <Diagram
   title="Audit trail"
-  alt="A user changes a regulated record through an application service. The service saves the record and, in the same step, writes an audit entry recording who made the change, what changed, when and why. Reviewers read the audit entries."
+  alt="A user changes a regulated record through the application. The change is saved to the record, and an audit entry records who made it, what changed, when and why. Reviewers read the audit entries."
   wideViewBox="0 0 910 220"
   tallViewBox="0 0 360 380"
   variant={variant}
   caption={caption}
-  pending="a generic sketch, not the real design. Tell me how changes are captured and stored, and I will redraw it."
+  pending="a generic sketch. Confirm the flow (questions in the PR) before this ships."
 >
   <Box x={20} y={40} w={140} h={40} label="User" />
   <Box
@@ -32,7 +32,7 @@ const { variant = "band", caption } = Astro.props;
     y={25}
     w={190}
     h={70}
-    label="Service"
+    label="Application"
     sub="create, update, delete"
   />
   <Box x={540} y={40} w={170} h={40} label="Regulated record" />
@@ -45,14 +45,7 @@ const { variant = "band", caption } = Astro.props;
     sub="who, what, when, why"
     accent
   />
-  <Box
-    x={770}
-    y={140}
-    w={130}
-    h={60}
-    label="Reviewer"
-    sub="reads, never edits"
-  />
+  <Box x={770} y={150} w={130} h={40} label="Reviewer" />
   <Arrow
     points={[
       [160, 60],
@@ -74,13 +67,14 @@ const { variant = "band", caption } = Astro.props;
       [538, 170],
     ]}
     accent
-    label={{ x: 456, y: 160, text: "same step" }}
+    label={{ x: 456, y: 160, text: "record" }}
   />
   <Arrow
     points={[
       [768, 170],
       [712, 170],
     ]}
+    label={{ x: 740, y: 160, text: "reads" }}
   />
 
   <Fragment slot="tall">
@@ -90,7 +84,7 @@ const { variant = "band", caption } = Astro.props;
       y={100}
       w={190}
       h={60}
-      label="Service"
+      label="Application"
       sub="create, update, delete"
     />
     <Box x={10} y={210} w={160} h={40} label="Record" />

@@ -25,7 +25,8 @@ const work = defineCollection({
     role: fact,
     context: fact,
     stack: z.array(z.string().min(1)).min(1),
-    period: fact,
+    /** Optional: left out when the dates are not known. */
+    period: z.string().min(1).optional(),
     /** Position on the work index and in previous/next links, from 1. */
     order: z.number().int().positive(),
     featured: z.boolean().default(false),

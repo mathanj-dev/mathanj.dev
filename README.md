@@ -90,7 +90,7 @@ production build:
 
 - entries with `draft: true` are left out entirely;
 - any `ContentSlot`, any diagram with `pending`, and any fact left `null`
-  (role, context, period) fails the build.
+  (role, context) fails the build.
 
 Dev, CI and branch previews build drafts, so they can be reviewed before
 they are finished.

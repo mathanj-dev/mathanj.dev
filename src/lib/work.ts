@@ -14,8 +14,8 @@ export async function getWork(): Promise<WorkEntry[]> {
 
 /** Facts that are still null in a case study's frontmatter. */
 export function missingFacts(entry: WorkEntry): string[] {
-  const { role, context, period } = entry.data;
-  return Object.entries({ role, context, period })
+  const { role, context } = entry.data;
+  return Object.entries({ role, context })
     .filter(([, value]) => value === null)
     .map(([key]) => key);
 }
