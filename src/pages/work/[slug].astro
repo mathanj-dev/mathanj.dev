@@ -1,0 +1,173 @@
+---
+/**
+ * Case study page. Layout from the Phase 2 spec: breadcrumb, title, dek and
+ * fact strip; the architecture diagram as a full-width band; then a sticky
+ * table of contents beside the 680px body; previous/next at the end.
+ *
+ * The build fails when the body's h2 sections differ from the fixed list
+ * (FR-3), when the diagram is unknown, and, in production, when a fact is
+ * unconfirmed or the page still holds a placeholder.
+ */
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import PrevNext from "@/components/nav/PrevNext.astro";
+import ContentSlot from "@/components/prose/ContentSlot.astro";
+import Decision from "@/components/prose/Decision.astro";
+import Prose from "@/components/prose/Prose.astro";
+import Toc from "@/components/prose/Toc.astro";
+import FactStrip from "@/components/work/FactStrip.astro";
+import { getDiagram } from "@/diagrams";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { assertNotProduction } from "@/lib/build-env";
+import { sectionOrderError, themeLabels } from "@/lib/case-study";
+import { getWork, missingFacts, type WorkEntry } from "@/lib/work";
+
+export const getStaticPaths = (async () => {
+  const work = await getWork();
+  const link = (entry: WorkEntry | undefined) =>
+    entry && { href: `/work/${entry.id}`, title: entry.data.title };
+  return work.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: link(work[i - 1]), next: link(work[i + 1]) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, prev, next } = Astro.props;
+const { data } = entry;
+
+const { Content, headings } = await render(entry);
+const sections = headings.filter((h) => h.depth === 2);
+const orderError = sectionOrderError(
+  entry.id,
+  sections.map((h) => h.text),
+);
+if (orderError) throw new Error(orderError);
+
+const missing = missingFacts(entry);
+if (missing.length > 0) {
+  assertNotProduction(
+    `Case study "${entry.id}" (unconfirmed ${missing.join(", ")})`,
+  );
+}
+
+const DiagramBand = getDiagram(data.diagram);
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <article class="case" aria-labelledby="case-title">
+    <header class="container case__head">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <ol>
+          <li>
+            <a href="/work">Work</a>
+          </li>
+          <li aria-current="page">{themeLabels[data.theme]}</li>
+        </ol>
+      </nav>
+      {data.draft && (
+        <p class="draft-note">
+          Draft: visible in previews only, never on the live site.
+        </p>
+      )}
+      <h1 id="case-title">{data.title}</h1>
+      <p class="dek">{data.dek}</p>
+      <FactStrip
+        role={data.role}
+        context={data.context}
+        stack={data.stack}
+        period={data.period}
+      />
+    </header>
+
+    <div class="band">
+      <div class="container">
+        <DiagramBand
+          caption={`Figure 1. ${data.title}: architecture overview.`}
+        />
+      </div>
+    </div>
+
+    <div class="container case__body">
+      <Toc headings={sections} />
+      <Prose>
+        <Content components={{ ContentSlot, Decision }} />
+      </Prose>
+    </div>
+
+    <div class="container">
+      <PrevNext prev={prev} next={next} />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .case__head {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-8);
+  }
+
+  .crumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+  }
+
+  .crumb li + li::before {
+    content: "/";
+    padding-inline: var(--space-2);
+  }
+
+  .crumb a {
+    text-decoration: none;
+  }
+
+  .crumb a:hover {
+    text-decoration: underline;
+  }
+
+  .draft-note {
+    width: fit-content;
+    padding: var(--space-1) var(--space-3);
+    border: 1px dashed var(--color-muted);
+    border-radius: var(--radius-control);
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+  }
+
+  h1 {
+    font-size: var(--text-title);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-title);
+    max-width: 20ch;
+  }
+
+  .dek {
+    max-width: 60ch;
+    margin-bottom: var(--space-4);
+    color: var(--color-muted);
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  }
+
+  .band {
+    background: var(--color-panel);
+    border-block: 1px solid var(--color-line);
+    padding-block: var(--space-6);
+  }
+
+  .case__body {
+    display: grid;
+    grid-template-columns: 200px minmax(0, var(--width-prose));
+    gap: 0 var(--space-12);
+    padding-block: var(--space-12);
+  }
+
+  @media (max-width: 900px) {
+    .case__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

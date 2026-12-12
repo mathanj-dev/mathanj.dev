@@ -38,14 +38,21 @@ chromium`. On a machine that already has Chromium, point
 ```
 src/
   config/site.ts        site-wide settings: name, nav, profiles, indexing switch
+  content.config.ts     content collection schemas (Zod)
+  content/work/         case studies, one MDX file per case study
+  diagrams/             one SVG diagram component per case study, plus index.ts
   components/
+    diagram/            Diagram frame and the Box and Arrow primitives
     layout/             SiteHeader, SiteFooter, PagePlaceholder (temporary)
+    nav/                PrevNext
+    prose/              Prose, Toc, Decision, ContentSlot
     ui/                 Button, ThemeToggle, ExternalLink, EmailLink
+    work/               FactStrip, CaseCard
   layouts/BaseLayout    document shell: head, theme pre-paint, fonts, skip
                         link, header and footer
-  lib/                  small pure helpers (path matching)
+  lib/                  small helpers: paths, build mode, case study rules
   pages/                one file per route, plus 404
-  scripts/              browser scripts: theme toggle, email link
+  scripts/              browser scripts: theme toggle, email link, TOC
   styles/
     tokens.css          design tokens: colour (light and dark), type, spacing
     fonts.css           self-hosted Geist and Geist Mono
@@ -58,7 +65,35 @@ lighthouserc.json       Lighthouse CI budgets
 wrangler.jsonc          Cloudflare Workers static assets config
 ```
 
-Content collections (`src/content/`) and diagrams arrive in later milestones.
+## Case studies
+
+Each case study is `src/content/work/<slug>.mdx` and is served at
+`/work/<slug>`. Frontmatter is checked against the schema in
+`src/content.config.ts`. The body must use exactly these h2 sections, in
+order, or the build fails: Overview, Problem, Architecture, My
+responsibilities, Challenges, Solutions, Outcome, What I'd do differently.
+
+The body can use two components without importing them:
+
+- `<Decision title="…">` for one key trade-off per section.
+- `<ContentSlot label="…">` for text that is still to be written.
+
+The `diagram` field names a component in `src/diagrams/`, drawn with `Box`
+and `Arrow` and listed in `src/diagrams/index.ts`. A diagram needs `alt`
+text, and can have a stacked `tall` version for phones.
+
+### Drafts and placeholders never reach production
+
+Production is the Workers Builds build of `main` (`WORKERS_CI_BRANCH=main`).
+Run `SITE_ENV=production npm run build` to reproduce it locally. In a
+production build:
+
+- entries with `draft: true` are left out entirely;
+- any `ContentSlot`, any diagram with `pending`, and any fact left `null`
+  (role, context) fails the build.
+
+Dev, CI and branch previews build drafts, so they can be reviewed before
+they are finished.
 
 ## Quality gate
 

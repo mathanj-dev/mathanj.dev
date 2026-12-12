@@ -1,0 +1,66 @@
+---
+/**
+ * The facts under a case study's title: role, context, stack and, when
+ * known, period. A role or context still null in the content file shows
+ * "To confirm" in previews; production builds never get here with one,
+ * because the page refuses to build first.
+ */
+interface Props {
+  role: string | null;
+  context: string | null;
+  stack: readonly string[];
+  period?: string | undefined;
+}
+
+const { role, context, stack, period } = Astro.props;
+const facts = [
+  { term: "Role", value: role },
+  { term: "Context", value: context },
+  { term: "Stack", value: stack.join(", ") },
+  ...(period === undefined ? [] : [{ term: "Period", value: period }]),
+];
+---
+
+<dl class="facts">
+  {facts.map(({ term, value }) => (
+    <div>
+      <dt>{term}</dt>
+      <dd class:list={{ pending: value === null }}>{value ?? "To confirm"}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-3) var(--space-6);
+    font-size: var(--text-ui);
+  }
+
+  .facts div {
+    border-top: 1px solid var(--color-line);
+    padding-top: var(--space-3);
+  }
+
+  dt {
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .pending {
+    color: var(--color-muted);
+    font-style: italic;
+  }
+
+  @media (max-width: 900px) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

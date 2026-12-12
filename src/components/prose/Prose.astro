@@ -1,0 +1,59 @@
+---
+/**
+ * Reading column for rendered Markdown and MDX: 680px, 17px text, and the
+ * element styles that Markdown output needs.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={["prose", className]}>
+  <slot />
+</div>
+
+<style>
+  .prose {
+    max-width: var(--width-prose);
+    font-size: var(--text-prose);
+    line-height: var(--leading-prose);
+  }
+
+  .prose :global(h2) {
+    font-size: var(--text-section);
+    letter-spacing: var(--tracking-section);
+    margin: var(--space-12) 0 var(--space-3);
+    scroll-margin-top: var(--space-6);
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .prose :global(h3) {
+    font-size: var(--text-card);
+    margin: var(--space-8) 0 var(--space-2);
+    scroll-margin-top: var(--space-6);
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin-bottom: var(--space-4);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: var(--space-6);
+  }
+
+  .prose :global(li + li) {
+    margin-top: var(--space-1);
+  }
+
+  .prose :global(code) {
+    font-size: 0.9em;
+  }
+</style>

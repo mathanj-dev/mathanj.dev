@@ -1,0 +1,125 @@
+---
+/**
+ * Platform delivery: a push builds an image in CI and deploys it behind a
+ * TLS-terminating reverse proxy. Draft for Mathan to correct.
+ */
+import Arrow from "@/components/diagram/Arrow.astro";
+import Box from "@/components/diagram/Box.astro";
+import Diagram, {
+  type DiagramVariant,
+} from "@/components/diagram/Diagram.astro";
+
+interface Props {
+  variant?: DiagramVariant;
+  caption?: string | undefined;
+}
+
+const { variant = "band", caption } = Astro.props;
+---
+
+<Diagram
+  title="Platform delivery"
+  alt="A push to Git triggers a Jenkins pipeline, which builds and tests the application and produces a Docker image. The image runs on AWS EC2 behind nginx, which terminates TLS for the platform's domain."
+  wideViewBox="0 0 910 220"
+  tallViewBox="0 0 360 380"
+  variant={variant}
+  caption={caption}
+>
+  <Box x={20} y={40} w={130} h={40} label="Git push" />
+  <Box
+    x={210}
+    y={25}
+    w={180}
+    h={70}
+    label="Jenkins"
+    sub="build, test, package"
+    accent
+  />
+  <Box x={450} y={40} w={150} h={40} label="Docker image" />
+  <Box x={660} y={25} w={230} h={70} label="AWS EC2" sub="containers" />
+  <Box x={660} y={150} w={230} h={50} label="nginx · TLS" />
+  <Box x={420} y={150} w={160} h={50} label="Users" />
+  <Arrow
+    points={[
+      [150, 60],
+      [208, 60],
+    ]}
+  />
+  <Arrow
+    points={[
+      [390, 60],
+      [448, 60],
+    ]}
+    accent
+  />
+  <Arrow
+    points={[
+      [600, 60],
+      [658, 60],
+    ]}
+    accent
+    label={{ x: 629, y: 50, text: "deploy" }}
+  />
+  <Arrow
+    points={[
+      [580, 175],
+      [658, 175],
+    ]}
+    label={{ x: 619, y: 165, text: "HTTPS" }}
+  />
+  <Arrow
+    points={[
+      [775, 150],
+      [775, 97],
+    ]}
+  />
+
+  <Fragment slot="tall">
+    <Box x={110} y={20} w={140} h={40} label="Git push" />
+    <Box
+      x={90}
+      y={95}
+      w={180}
+      h={60}
+      label="Jenkins"
+      sub="build, test, package"
+      accent
+    />
+    <Box x={105} y={190} w={150} h={40} label="Docker image" />
+    <Box x={10} y={265} w={160} h={55} label="AWS EC2" sub="containers" />
+    <Box x={200} y={265} w={150} h={55} label="nginx · TLS" />
+    <Box x={200} y={340} w={150} h={34} label="Users" />
+    <Arrow
+      points={[
+        [180, 60],
+        [180, 93],
+      ]}
+    />
+    <Arrow
+      points={[
+        [180, 155],
+        [180, 188],
+      ]}
+      accent
+    />
+    <Arrow
+      points={[
+        [140, 230],
+        [100, 263],
+      ]}
+      accent
+    />
+    <Arrow
+      points={[
+        [200, 292],
+        [172, 292],
+      ]}
+    />
+    <Arrow
+      points={[
+        [275, 340],
+        [275, 322],
+      ]}
+    />
+  </Fragment>
+</Diagram>

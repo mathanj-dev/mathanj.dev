@@ -1,0 +1,126 @@
+---
+/**
+ * Audit trail: every change to a regulated record leaves an entry that says
+ * who, what, when and why. Generic draft for Mathan to correct.
+ */
+import Arrow from "@/components/diagram/Arrow.astro";
+import Box from "@/components/diagram/Box.astro";
+import Diagram, {
+  type DiagramVariant,
+} from "@/components/diagram/Diagram.astro";
+
+interface Props {
+  variant?: DiagramVariant;
+  caption?: string | undefined;
+}
+
+const { variant = "band", caption } = Astro.props;
+---
+
+<Diagram
+  title="Audit trail"
+  alt="A user changes a regulated record through the application. The change is saved, and an audit entry records who made it, what changed, when and why. Reviewers read the audit entries."
+  wideViewBox="0 0 910 220"
+  tallViewBox="0 0 360 380"
+  variant={variant}
+  caption={caption}
+>
+  <Box x={20} y={40} w={140} h={40} label="User" />
+  <Box
+    x={280}
+    y={25}
+    w={190}
+    h={70}
+    label="Application"
+    sub="changes a record"
+  />
+  <Box x={540} y={40} w={170} h={40} label="Regulated record" />
+  <Box
+    x={540}
+    y={140}
+    w={170}
+    h={60}
+    label="Audit entry"
+    sub="who, what, when, why"
+    accent
+  />
+  <Box x={770} y={150} w={130} h={40} label="Reviewer" />
+  <Arrow
+    points={[
+      [160, 60],
+      [278, 60],
+    ]}
+    label={{ x: 219, y: 50, text: "change + reason" }}
+  />
+  <Arrow
+    points={[
+      [470, 60],
+      [538, 60],
+    ]}
+    label={{ x: 504, y: 50, text: "save" }}
+  />
+  <Arrow
+    points={[
+      [375, 95],
+      [375, 170],
+      [538, 170],
+    ]}
+    accent
+    label={{ x: 456, y: 160, text: "record" }}
+  />
+  <Arrow
+    points={[
+      [768, 170],
+      [712, 170],
+    ]}
+    label={{ x: 740, y: 160, text: "reads" }}
+  />
+
+  <Fragment slot="tall">
+    <Box x={110} y={20} w={140} h={40} label="User" />
+    <Box
+      x={85}
+      y={100}
+      w={190}
+      h={60}
+      label="Application"
+      sub="changes a record"
+    />
+    <Box x={10} y={210} w={160} h={40} label="Record" />
+    <Box
+      x={190}
+      y={200}
+      w={160}
+      h={60}
+      label="Audit entry"
+      sub="who, what, when, why"
+      accent
+    />
+    <Box x={190} y={310} w={160} h={50} label="Reviewer" />
+    <Arrow
+      points={[
+        [180, 60],
+        [180, 98],
+      ]}
+    />
+    <Arrow
+      points={[
+        [140, 160],
+        [100, 208],
+      ]}
+    />
+    <Arrow
+      points={[
+        [220, 160],
+        [260, 198],
+      ]}
+      accent
+    />
+    <Arrow
+      points={[
+        [270, 308],
+        [270, 262],
+      ]}
+    />
+  </Fragment>
+</Diagram>

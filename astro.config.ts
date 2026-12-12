@@ -1,3 +1,4 @@
+import mdx from "@astrojs/mdx";
 import { defineConfig } from "astro/config";
 
 // Static site: every page is prerendered and served as files from
@@ -5,6 +6,7 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   site: "https://mathanj.dev",
   output: "static",
+  integrations: [mdx()],
   // Clean URLs without trailing slashes: /about, not /about/.
   trailingSlash: "never",
   build: {
