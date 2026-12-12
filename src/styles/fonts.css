@@ -1,0 +1,22 @@
+/*
+ * Self-hosted Geist and Geist Mono (SIL Open Font License), latin subset,
+ * variable weight. No third-party font requests, so the CSP stays 'self'.
+ * BaseLayout preloads the same two files.
+ */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2")
+    format("woff2");
+}

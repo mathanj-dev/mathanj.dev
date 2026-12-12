@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      astro:
+        patterns: ["astro", "@astrojs/*"]
+      lint-and-format:
+        patterns:
+          [
+            "eslint",
+            "@eslint/*",
+            "eslint-plugin-*",
+            "typescript-eslint",
+            "@typescript-eslint/*",
+            "prettier",
+            "prettier-plugin-*",
+            "globals",
+          ]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

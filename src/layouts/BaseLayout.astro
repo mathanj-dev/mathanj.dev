@@ -1,0 +1,85 @@
+---
+/**
+ * Document shell for every page: head metadata, theme before first paint,
+ * self-hosted fonts, skip link and the <main> landmark.
+ *
+ * Full SEO (canonical, Open Graph, JSON-LD) lands in a dedicated Seo
+ * component in the SEO milestone.
+ */
+import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import geistMonoUrl from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
+import { site } from "@/config/site";
+import "@/styles/global.css";
+
+interface Props {
+  /** Page title without the site name; omit on the home page. */
+  title?: string;
+  /** Unique meta description, 50–160 characters. */
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {!site.indexable && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111316"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href={geistUrl}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={geistMonoUrl}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {/*
+      Applies a saved theme choice before first paint, so dark-mode visitors
+      never see a white flash. Kept tiny and static: the SEO milestone pins
+      its hash in the Content-Security-Policy, so any edit must update it.
+    */}
+    <script is:inline>
+      try {
+        const t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") {
+          document.documentElement.dataset.theme = t;
+        }
+      } catch {
+        // Storage blocked (privacy mode): fall back to the OS theme.
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <slot name="header" />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>
