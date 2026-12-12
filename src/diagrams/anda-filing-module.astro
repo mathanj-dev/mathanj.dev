@@ -19,14 +19,13 @@ const { variant = "band", caption } = Astro.props;
 
 <Diagram
   title="Regulatory filing module"
-  alt="The filing module stores filing data in a structured data model and produces the filing output from it. Where the data comes from is still to be confirmed."
+  alt="Regulatory users fill in filing data through the module. The module stores it in a structured data model and produces the filing output from it."
   wideViewBox="0 0 910 170"
   tallViewBox="0 0 360 230"
   variant={variant}
   caption={caption}
-  pending="where does the filing data come from? Not entered through the module's screens, so the source box is a placeholder."
 >
-  <Box x={20} y={20} w={170} h={60} label="Data source" sub="to confirm" />
+  <Box x={20} y={30} w={170} h={40} label="Regulatory user" />
   <Box x={260} y={20} w={190} h={60} label="Filing module" />
   <Box x={260} y={110} w={190} h={50} label="Data model" accent />
   <Box x={700} y={20} w={190} h={60} label="Filing output" />
@@ -35,6 +34,7 @@ const { variant = "band", caption } = Astro.props;
       [190, 50],
       [258, 50],
     ]}
+    label={{ x: 224, y: 40, text: "fills in" }}
   />
   <Arrow
     points={[
@@ -53,7 +53,7 @@ const { variant = "band", caption } = Astro.props;
   />
 
   <Fragment slot="tall">
-    <Box x={95} y={10} w={170} h={50} label="Data source" sub="to confirm" />
+    <Box x={95} y={10} w={170} h={50} label="Regulatory user" />
     <Box x={85} y={90} w={190} h={45} label="Filing module" />
     <Box x={10} y={170} w={160} h={50} label="Data model" accent />
     <Box x={190} y={170} w={160} h={50} label="Filing output" />

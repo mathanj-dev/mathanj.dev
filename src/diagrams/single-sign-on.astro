@@ -19,64 +19,79 @@ const { variant = "band", caption } = Astro.props;
 
 <Diagram
   title="Single sign-on"
-  alt="A user signed in to the corporate Windows domain opens the application in a browser. The browser authenticates with Keycloak using a Kerberos ticket, Keycloak checks Active Directory, and the application receives OIDC tokens from Keycloak."
+  alt="Users signed in to the corporate Active Directory domain and users without an AD account both reach the application through the browser. Keycloak authenticates domain users with a Kerberos ticket checked against Active Directory, and other users with a Keycloak account. The application receives OIDC tokens from Keycloak."
   wideViewBox="0 0 910 240"
   tallViewBox="0 0 360 330"
   variant={variant}
   caption={caption}
 >
-  <Box x={20} y={70} w={150} h={40} label="Domain user" />
-  <Box x={230} y={70} w={140} h={40} label="Browser" />
+  <Box x={20} y={30} w={140} h={40} label="AD user" />
+  <Box x={20} y={110} w={140} h={40} label="Non-AD user" />
+  <Box x={300} y={70} w={130} h={40} label="Browser" />
   <Box
-    x={440}
+    x={500}
     y={55}
-    w={180}
+    w={160}
     h={70}
     label="Keycloak"
     sub="realm, clients, mappers"
     accent
   />
-  <Box x={720} y={70} w={170} h={40} label="Application" />
-  <Box x={440} y={180} w={180} h={40} label="Active Directory" />
+  <Box x={770} y={70} w={130} h={40} label="Application" />
+  <Box x={500} y={180} w={160} h={40} label="Active Directory" />
   <Arrow
     points={[
-      [170, 90],
-      [228, 90],
+      [160, 50],
+      [298, 84],
+    ]}
+    label={{ x: 222, y: 44, text: "Kerberos" }}
+  />
+  <Arrow
+    points={[
+      [160, 130],
+      [298, 96],
+    ]}
+    label={{ x: 222, y: 146, text: "Keycloak account" }}
+  />
+  <Arrow
+    points={[
+      [430, 90],
+      [498, 90],
     ]}
   />
   <Arrow
     points={[
-      [370, 90],
-      [438, 90],
-    ]}
-    label={{ x: 404, y: 80, text: "SPNEGO" }}
-  />
-  <Arrow
-    points={[
-      [620, 90],
-      [718, 90],
+      [660, 90],
+      [768, 90],
     ]}
     accent
-    label={{ x: 669, y: 80, text: "OIDC tokens" }}
+    label={{ x: 714, y: 80, text: "OIDC tokens" }}
   />
   <Arrow
     points={[
-      [530, 125],
-      [530, 178],
+      [580, 125],
+      [580, 178],
     ]}
-    label={{ x: 540, y: 157, text: "Kerberos · LDAP", anchor: "start" }}
+    label={{ x: 590, y: 157, text: "AD users only", anchor: "start" }}
   />
 
   <Fragment slot="tall">
-    <Box x={105} y={20} w={150} h={40} label="Domain user" />
+    <Box x={20} y={20} w={150} h={40} label="AD user" />
+    <Box x={190} y={20} w={150} h={40} label="Non-AD user" />
     <Box x={100} y={100} w={160} h={40} label="Browser" />
     <Box x={80} y={180} w={200} h={56} label="Keycloak" accent />
     <Box x={20} y={280} w={140} h={40} label="AD" />
     <Box x={200} y={280} w={140} h={40} label="Application" />
     <Arrow
       points={[
-        [180, 60],
-        [180, 98],
+        [95, 60],
+        [160, 98],
+      ]}
+    />
+    <Arrow
+      points={[
+        [265, 60],
+        [200, 98],
       ]}
     />
     <Arrow
@@ -84,7 +99,6 @@ const { variant = "band", caption } = Astro.props;
         [180, 140],
         [180, 178],
       ]}
-      label={{ x: 190, y: 164, text: "SPNEGO", anchor: "start" }}
     />
     <Arrow
       points={[
