@@ -1,0 +1,13 @@
+// Cloudflare Workers static assets. No Worker script runs: Cloudflare serves
+// the files in ./dist directly. Workers Builds (connected to this repo in the
+// Cloudflare dashboard) runs `npm run build` and deploys; previews per branch.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mathanj-dev",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

@@ -1,0 +1,12 @@
+# Baseline security headers for every response. The strict
+# Content-Security-Policy and HSTS preload are added in the SEO milestone,
+# once the analytics host and the theme script hash are final.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: DENY
+
+# Hashed build assets never change, so they can be cached for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

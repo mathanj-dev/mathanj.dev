@@ -1,0 +1,85 @@
+/*
+ * Design tokens from the Phase 2 "Systems blueprint" spec.
+ *
+ * Colours use light-dark(), so one declaration carries both themes.
+ * The theme follows the OS by default; BaseLayout's pre-paint script sets
+ * data-theme on <html> when the visitor has picked one explicitly.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Colour */
+  --color-bg: light-dark(#ffffff, #111316);
+  --color-ink: light-dark(#0d0f12, #eceef0);
+  --color-muted: light-dark(#5a6069, #9aa1aa);
+  /* Accent is for marks, focus and diagram highlights only, never body text
+     in light mode (3.8:1 on white). Use --color-accent-text for text. */
+  --color-accent: light-dark(#e5500a, #ff6a1f);
+  --color-accent-text: light-dark(#b83f05, #ff8a4c);
+  --color-panel: light-dark(#eceef1, #1a1d22);
+  --color-line: light-dark(#dde0e4, #2a2e34);
+  --color-code-bg: light-dark(#f6f7f9, #16181c);
+
+  /* Type */
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --text-display: clamp(2.25rem, 1.6rem + 3.2vw, 4rem); /* 36–64 */
+  --text-title: clamp(2rem, 1.5rem + 2.5vw, 3.25rem); /* 32–52 */
+  --text-section: clamp(1.5rem, 1.4rem + 0.5vw, 1.75rem); /* 24–28 */
+  --text-card: clamp(1.1875rem, 1.15rem + 0.2vw, 1.25rem); /* 19–20 */
+  --text-prose: 1.0625rem; /* 17 */
+  --text-ui: clamp(0.9375rem, 0.92rem + 0.1vw, 1rem); /* 15–16 */
+  --text-meta: clamp(0.8125rem, 0.8rem + 0.1vw, 0.875rem); /* 13–14 */
+
+  --leading-tight: 1.04;
+  --leading-heading: 1.2;
+  --leading-ui: 1.55;
+  --leading-prose: 1.68;
+
+  --tracking-display: -0.035em;
+  --tracking-title: -0.03em;
+  --tracking-section: -0.02em;
+
+  /* Spacing: 4px base */
+  --space-1: 0.25rem; /* 4  hairline gaps */
+  --space-2: 0.5rem; /* 8  icon to label */
+  --space-3: 0.75rem; /* 12 tight stacks */
+  --space-4: 1rem; /* 16 card padding */
+  --space-6: 1.5rem; /* 24 grid gutter */
+  --space-8: 2rem; /* 32 block spacing */
+  --space-12: 3rem; /* 48 section, phone */
+  --space-16: 4rem; /* 64 section, tablet */
+  --space-24: 6rem; /* 96 section, desktop */
+  --space-section: clamp(var(--space-12), 4vw + 1.5rem, var(--space-24));
+
+  /* Radius */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --width-content: 1200px;
+  --width-prose: 680px;
+  --gutter: max(5vw, 16px);
+  --tap-target: 44px;
+
+  /* Motion: hover lifts and theme cross-fade only */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
