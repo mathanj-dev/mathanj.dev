@@ -1,0 +1,59 @@
+---
+/**
+ * A callout for one key trade-off, with an orange rule on a panel. Use at
+ * most one per section. `note` is the quieter kind for an aside.
+ *
+ * Usage in MDX: <Decision title="Keycloak over a hosted identity service">…</Decision>
+ */
+interface Props {
+  title: string;
+  kind?: "decision" | "note";
+}
+
+const { title, kind = "decision" } = Astro.props;
+const label = kind === "decision" ? "Decision" : "Note";
+---
+
+<aside
+  class:list={["callout", `callout--${kind}`]}
+  aria-label={`${label}: ${title}`}
+>
+  <p class="callout__title">
+    <span class="callout__kind">{label}</span>
+    {title}
+  </p>
+  <div class="callout__body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout {
+    margin-block: 0 var(--space-6);
+    padding: var(--space-4);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 0 var(--radius-card) var(--radius-card) 0;
+    background: var(--color-panel);
+    font-size: var(--text-ui);
+  }
+
+  .callout--note {
+    border-left-color: var(--color-muted);
+  }
+
+  .callout__title {
+    font-weight: 600;
+    margin-bottom: var(--space-1);
+  }
+
+  .callout__kind {
+    display: block;
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+    font-weight: 500;
+  }
+
+  .callout__body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

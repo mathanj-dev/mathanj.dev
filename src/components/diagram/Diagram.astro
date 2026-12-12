@@ -1,0 +1,222 @@
+---
+/**
+ * Frame for every architecture diagram. A diagram component in
+ * src/diagrams/ draws its shapes with Box and Arrow and passes them here:
+ * the default slot is the wide drawing, the optional "tall" slot a stacked
+ * version for narrow screens.
+ *
+ * Variants:
+ * - band: full-width panel under a case study's title. Switches to the
+ *   tall drawing below 760px when there is one.
+ * - figure: inline in prose. Scrolls sideways on phones instead of
+ *   shrinking its labels.
+ * - mini: decorative thumbnail on cards; hidden from assistive technology
+ *   because the card's own text says the same.
+ *
+ * `alt` is required: it is the diagram's accessible name (FR-4). Long
+ * diagrams add a `summary`, shown as a text description under the figure.
+ * `pending` marks a drawing Mathan has not confirmed yet; it shows a notice
+ * in previews and fails a production build.
+ */
+import { assertNotProduction } from "@/lib/build-env";
+
+export type DiagramVariant = "band" | "figure" | "mini";
+
+interface Props {
+  title: string;
+  alt: string;
+  wideViewBox: string;
+  tallViewBox?: string;
+  summary?: string;
+  caption?: string | undefined;
+  variant?: DiagramVariant;
+  pending?: string;
+}
+
+const {
+  title,
+  alt,
+  wideViewBox,
+  tallViewBox,
+  summary,
+  caption,
+  variant = "figure",
+  pending,
+} = Astro.props;
+
+const decorative = variant === "mini";
+if (pending && !decorative) assertNotProduction(`Diagram "${title}"`);
+
+const hasTall =
+  variant === "band" && Boolean(tallViewBox) && Astro.slots.has("tall");
+---
+
+{decorative ? (
+  <svg class="diagram diagram--mini" viewBox={wideViewBox} aria-hidden="true">
+    <slot />
+  </svg>
+) : (
+  <figure class:list={["diagram", `diagram--${variant}`]}>
+    <div class="diagram__canvas">
+      <svg
+        class:list={["diagram__svg", { "diagram__svg--wide": hasTall }]}
+        viewBox={wideViewBox}
+        role="img"
+        aria-label={alt}
+      >
+        <slot />
+      </svg>
+      {hasTall && (
+        <svg
+          class="diagram__svg diagram__svg--tall"
+          viewBox={tallViewBox}
+          role="img"
+          aria-label={alt}
+        >
+          <slot name="tall" />
+        </svg>
+      )}
+    </div>
+    {(caption || pending || summary) && (
+      <figcaption>
+        {caption && <span>{caption}</span>}
+        {pending && (
+          <span class="diagram__pending">
+            <strong>Draft diagram:</strong> {pending}
+          </span>
+        )}
+        {summary && (
+          <details>
+            <summary>Text description</summary>
+            <p>{summary}</p>
+          </details>
+        )}
+      </figcaption>
+    )}
+  </figure>
+)}
+
+<style>
+  .diagram__canvas {
+    overflow-x: auto;
+  }
+
+  .diagram__svg {
+    width: 100%;
+  }
+
+  .diagram--figure .diagram__canvas {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-panel);
+    padding: var(--space-4);
+  }
+
+  /* Wide figures keep readable labels on phones by scrolling sideways. */
+  .diagram--figure .diagram__svg {
+    min-width: 520px;
+  }
+
+  .diagram__svg--tall {
+    display: none;
+    max-width: 420px;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 760px) {
+    .diagram__svg--wide {
+      display: none;
+    }
+
+    .diagram__svg--tall {
+      display: block;
+    }
+  }
+
+  /* A band without a tall drawing scrolls like a figure. */
+  .diagram--band .diagram__svg:not(.diagram__svg--wide, .diagram__svg--tall) {
+    min-width: 560px;
+  }
+
+  figcaption {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+    max-width: 90ch;
+  }
+
+  .diagram__pending {
+    border: 1px dashed var(--color-muted);
+    border-radius: var(--radius-control);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .diagram__pending strong {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  details summary {
+    cursor: pointer;
+    color: var(--color-ink);
+    min-height: var(--tap-target);
+    display: flex;
+    align-items: center;
+    width: fit-content;
+  }
+
+  details p {
+    color: var(--color-ink);
+    font-size: var(--text-ui);
+    max-width: 70ch;
+  }
+
+  /* Shapes drawn by Box and Arrow, coloured from the theme tokens. */
+  .diagram :global(.dg-box rect) {
+    fill: var(--color-bg);
+    stroke: var(--color-ink);
+    stroke-width: 1.2;
+  }
+
+  .diagram :global(.dg-box--accent rect) {
+    stroke: var(--color-accent);
+    stroke-width: 2.2;
+  }
+
+  .diagram :global(.dg-box--accent .dg-label) {
+    font-weight: 500;
+  }
+
+  .diagram :global(.dg-arrow path) {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1.3;
+  }
+
+  .diagram :global(.dg-arrow polygon) {
+    fill: var(--color-muted);
+  }
+
+  .diagram :global(.dg-arrow--accent path) {
+    stroke: var(--color-accent);
+    stroke-width: 1.8;
+  }
+
+  .diagram :global(.dg-arrow--accent polygon) {
+    fill: var(--color-accent);
+  }
+
+  .diagram :global(.dg-label) {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--color-ink);
+  }
+
+  .diagram :global(.dg-sub) {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    fill: var(--color-muted);
+  }
+</style>

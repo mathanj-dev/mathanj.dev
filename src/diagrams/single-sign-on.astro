@@ -1,0 +1,117 @@
+---
+/**
+ * Single sign-on: two kinds of user, one identity provider, one app.
+ * Redrawn generically; no product or host names.
+ */
+import Arrow from "@/components/diagram/Arrow.astro";
+import Box from "@/components/diagram/Box.astro";
+import Diagram, {
+  type DiagramVariant,
+} from "@/components/diagram/Diagram.astro";
+
+interface Props {
+  variant?: DiagramVariant;
+  caption?: string | undefined;
+}
+
+const { variant = "band", caption } = Astro.props;
+---
+
+<Diagram
+  title="Single sign-on"
+  alt="Domain users and external users reach the browser. The browser authenticates with Keycloak, by Kerberos ticket or by login form. Keycloak checks Active Directory and issues OIDC tokens to the application."
+  wideViewBox="0 0 910 240"
+  tallViewBox="0 0 360 330"
+  variant={variant}
+  caption={caption}
+  pending="drafted from the design spec. Confirm the components and the flows before this ships."
+>
+  <Box x={20} y={30} w={150} h={40} label="Domain user" />
+  <Box x={20} y={110} w={150} h={40} label="External user" />
+  <Box x={230} y={70} w={140} h={40} label="Browser" />
+  <Box
+    x={440}
+    y={55}
+    w={180}
+    h={70}
+    label="Keycloak"
+    sub="realm, clients, mappers"
+    accent
+  />
+  <Box x={720} y={70} w={170} h={40} label="Application" />
+  <Box x={440} y={180} w={180} h={40} label="Active Directory" />
+  <Arrow
+    points={[
+      [170, 50],
+      [228, 82],
+    ]}
+  />
+  <Arrow
+    points={[
+      [170, 130],
+      [228, 98],
+    ]}
+  />
+  <Arrow
+    points={[
+      [370, 90],
+      [438, 90],
+    ]}
+    label={{ x: 404, y: 80, text: "SPNEGO" }}
+  />
+  <Arrow
+    points={[
+      [620, 90],
+      [718, 90],
+    ]}
+    accent
+    label={{ x: 669, y: 80, text: "OIDC tokens" }}
+  />
+  <Arrow
+    points={[
+      [530, 125],
+      [530, 178],
+    ]}
+    label={{ x: 540, y: 157, text: "Kerberos · LDAP", anchor: "start" }}
+  />
+
+  <Fragment slot="tall">
+    <Box x={20} y={20} w={150} h={40} label="Domain user" />
+    <Box x={190} y={20} w={150} h={40} label="External user" />
+    <Box x={100} y={100} w={160} h={40} label="Browser" />
+    <Box x={80} y={180} w={200} h={56} label="Keycloak" accent />
+    <Box x={20} y={280} w={140} h={40} label="AD" />
+    <Box x={200} y={280} w={140} h={40} label="Application" />
+    <Arrow
+      points={[
+        [95, 60],
+        [160, 98],
+      ]}
+    />
+    <Arrow
+      points={[
+        [265, 60],
+        [200, 98],
+      ]}
+    />
+    <Arrow
+      points={[
+        [180, 140],
+        [180, 178],
+      ]}
+    />
+    <Arrow
+      points={[
+        [130, 236],
+        [95, 278],
+      ]}
+    />
+    <Arrow
+      points={[
+        [230, 236],
+        [265, 278],
+      ]}
+      accent
+    />
+  </Fragment>
+</Diagram>

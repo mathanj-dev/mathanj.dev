@@ -1,0 +1,68 @@
+---
+title: Platform delivery
+dek: Rolling out Jenkins CI/CD and moving a life-sciences SaaS platform to a new domain.
+description: Rolling out a Jenkins CI/CD pipeline with Docker on AWS, and migrating a life-sciences SaaS platform to a new domain behind nginx and TLS.
+theme: platform
+role: null
+context: Life-sciences SaaS platform
+stack: [Jenkins, Docker, AWS EC2, nginx, Git]
+period: null
+order: 4
+featured: true
+diagram: platform-delivery
+draft: true
+---
+
+## Overview
+
+Two pieces of delivery work on a life-sciences SaaS platform: a Jenkins CI/CD rollout for building and deploying Docker images to AWS EC2, and a migration of the platform to a new domain behind nginx with TLS.
+
+<ContentSlot label="Overview">
+  Two or three more sentences in your words: how many applications or
+  environments, and who uses the pipeline.
+</ContentSlot>
+
+## Problem
+
+<ContentSlot label="Problem">
+  How builds and deployments worked before the rollout, and why the domain had
+  to move.
+</ContentSlot>
+
+## Architecture
+
+<ContentSlot label="Architecture">
+  The pipeline stages, where images are stored, how environments are promoted,
+  and how nginx and certificates are set up. The diagram is redrawn from your
+  answer.
+</ContentSlot>
+
+## My responsibilities
+
+<ContentSlot label="My responsibilities">
+  What you designed, built or decided yourself, and what others owned.
+</ContentSlot>
+
+## Challenges
+
+<ContentSlot label="Challenges">
+  For example: migrating without downtime, redirects and certificates for the
+  old domain, or secrets in the pipeline.
+</ContentSlot>
+
+## Solutions
+
+<ContentSlot label="Solutions">How each challenge was solved.</ContentSlot>
+
+## Outcome
+
+<ContentSlot label="Outcome">
+  A real result, even approximate: deployment frequency or time, manual steps
+  removed. No number appears until you give one.
+</ContentSlot>
+
+## What I'd do differently
+
+<ContentSlot label="What I'd do differently">
+  One or two honest lessons.
+</ContentSlot>

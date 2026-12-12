@@ -1,0 +1,124 @@
+---
+/**
+ * Regulatory filing module: structured data in, a submission package out.
+ * Generic draft for Mathan to correct.
+ */
+import Arrow from "@/components/diagram/Arrow.astro";
+import Box from "@/components/diagram/Box.astro";
+import Diagram, {
+  type DiagramVariant,
+} from "@/components/diagram/Diagram.astro";
+
+interface Props {
+  variant?: DiagramVariant;
+  caption?: string | undefined;
+}
+
+const { variant = "band", caption } = Astro.props;
+---
+
+<Diagram
+  title="Regulatory filing module"
+  alt="Regulatory users enter and review application data in the filing module. The module stores it in a structured data model and assembles it, with linked documents, into a submission package."
+  wideViewBox="0 0 910 220"
+  tallViewBox="0 0 360 360"
+  variant={variant}
+  caption={caption}
+  pending="a generic sketch, not the real design. Tell me the main parts of the module and I will redraw it."
+>
+  <Box x={20} y={40} w={160} h={40} label="Regulatory user" />
+  <Box
+    x={250}
+    y={25}
+    w={180}
+    h={70}
+    label="Filing module"
+    sub="forms, review"
+  />
+  <Box
+    x={250}
+    y={145}
+    w={180}
+    h={60}
+    label="Data model"
+    sub="application, products"
+    accent
+  />
+  <Box x={510} y={145} w={150} h={60} label="Documents" />
+  <Box x={720} y={30} w={170} h={60} label="Submission" sub="package" />
+  <Arrow
+    points={[
+      [180, 60],
+      [248, 60],
+    ]}
+  />
+  <Arrow
+    points={[
+      [340, 95],
+      [340, 143],
+    ]}
+    accent
+  />
+  <Arrow
+    points={[
+      [508, 175],
+      [432, 175],
+    ]}
+    label={{ x: 470, y: 165, text: "linked" }}
+  />
+  <Arrow
+    points={[
+      [430, 60],
+      [718, 60],
+    ]}
+    label={{ x: 574, y: 50, text: "assemble" }}
+  />
+
+  <Fragment slot="tall">
+    <Box x={100} y={20} w={160} h={40} label="Regulatory user" />
+    <Box
+      x={90}
+      y={100}
+      w={180}
+      h={60}
+      label="Filing module"
+      sub="forms, review"
+    />
+    <Box
+      x={10}
+      y={210}
+      w={170}
+      h={60}
+      label="Data model"
+      sub="application, products"
+      accent
+    />
+    <Box x={200} y={210} w={150} h={60} label="Documents" />
+    <Box x={95} y={300} w={170} h={45} label="Submission" />
+    <Arrow
+      points={[
+        [180, 60],
+        [180, 98],
+      ]}
+    />
+    <Arrow
+      points={[
+        [140, 160],
+        [100, 208],
+      ]}
+      accent
+    />
+    <Arrow
+      points={[
+        [180, 160],
+        [180, 298],
+      ]}
+    />
+    <Arrow
+      points={[
+        [265, 270],
+        [240, 298],
+      ]}
+    />
+  </Fragment>
+</Diagram>

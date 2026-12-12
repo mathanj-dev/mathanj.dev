@@ -1,0 +1,40 @@
+---
+/**
+ * A dashed placeholder for content that is still to be written. Renders in
+ * dev and previews so gaps stay visible; a production build fails on any
+ * page that still has one, so a placeholder can never go live.
+ *
+ * Usage in MDX: <ContentSlot label="Problem">What was missing before.</ContentSlot>
+ */
+import { assertNotProduction } from "@/lib/build-env";
+
+interface Props {
+  /** What the slot is for, shown in bold. */
+  label: string;
+}
+
+const { label } = Astro.props;
+assertNotProduction(`Content slot "${label}" on ${Astro.url.pathname}`);
+---
+
+<aside class="slot" aria-label={`Placeholder: ${label}`}>
+  <strong>Placeholder · {label}.</strong>
+  <slot />
+</aside>
+
+<style>
+  .slot {
+    border: 1px dashed var(--color-muted);
+    border-radius: var(--radius-control);
+    padding: var(--space-3) var(--space-4);
+    margin-block-end: var(--space-4);
+    color: var(--color-muted);
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+  }
+
+  strong {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+</style>

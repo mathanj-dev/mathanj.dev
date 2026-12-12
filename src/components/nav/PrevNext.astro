@@ -1,0 +1,90 @@
+---
+/**
+ * Previous and next links at the end of a case study or post. Either side
+ * may be missing at the ends of the list. Stacks on phones.
+ */
+interface Link {
+  href: string;
+  title: string;
+}
+
+interface Props {
+  prev?: Link | undefined;
+  next?: Link | undefined;
+  label?: string;
+}
+
+const { prev, next, label = "More case studies" } = Astro.props;
+---
+
+{(prev || next) && (
+  <nav class="prev-next" aria-label={label}>
+    {prev ? (
+      <a href={prev.href} rel="prev">
+        <small>Previous</small>
+        <span>{prev.title}</span>
+      </a>
+    ) : (
+      <span />
+    )}
+    {next && (
+      <a href={next.href} rel="next" class="next">
+        <small>Next</small>
+        <span>{next.title}</span>
+      </a>
+    )}
+  </nav>
+)}
+
+<style>
+  .prev-next {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    border-top: 1px solid var(--color-line);
+    padding-block: var(--space-6);
+  }
+
+  a {
+    display: grid;
+    gap: var(--space-1);
+    min-height: var(--tap-target);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    text-decoration: none;
+    transition: border-color var(--duration-fast);
+  }
+
+  a:hover {
+    color: inherit;
+    border-color: var(--color-accent);
+  }
+
+  small {
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+  }
+
+  span {
+    font-weight: 600;
+  }
+
+  .next {
+    text-align: right;
+  }
+
+  @media (max-width: 620px) {
+    .prev-next {
+      grid-template-columns: 1fr;
+    }
+
+    .prev-next > span {
+      display: none;
+    }
+
+    .next {
+      text-align: left;
+    }
+  }
+</style>

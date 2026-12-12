@@ -1,0 +1,80 @@
+---
+title: Enterprise single sign-on
+dek: Keycloak with Active Directory Kerberos and OIDC for a life-sciences SaaS platform.
+description: How single sign-on with Keycloak, Active Directory Kerberos and OIDC was designed for a regulated life-sciences SaaS platform.
+theme: security
+role: null
+context: Life-sciences SaaS platform
+stack: [Keycloak, OIDC, Kerberos, Active Directory, Moqui]
+period: null
+order: 1
+featured: true
+diagram: single-sign-on
+draft: true
+---
+
+## Overview
+
+Single sign-on for a life-sciences SaaS platform, with Keycloak as the identity provider. Users on the corporate Active Directory domain sign in with Kerberos, and the platform's applications receive OIDC tokens.
+
+<ContentSlot label="Overview">
+  Two or three more sentences in your words: which products it covered, and who
+  signs in (internal staff, customer users, or both).
+</ContentSlot>
+
+## Problem
+
+<ContentSlot label="Problem">
+  How did people sign in before? What was broken or missing, and who felt it:
+  users, administrators, or customers' IT and validation teams?
+</ContentSlot>
+
+## Architecture
+
+<ContentSlot label="Architecture">
+  Walk through the diagram: realms and clients, how Kerberos and the login form
+  fit together, and how the applications validate tokens and map roles.
+</ContentSlot>
+
+<Decision title="Why Keycloak">
+  <ContentSlot label="Decision">
+    What else was considered, for example a hosted identity service or building
+    on the framework's own authentication, and why Keycloak won.
+  </ContentSlot>
+</Decision>
+
+## My responsibilities
+
+<ContentSlot label="My responsibilities">
+  What you designed, built or decided yourself, and what the team or the founder
+  owned. This also sets the Role fact above.
+</ContentSlot>
+
+## Challenges
+
+<ContentSlot label="Challenges">
+  The two or three hardest problems, for example Kerberos and SPNEGO setup
+  across domains, browser configuration, or mapping directory groups to
+  application roles.
+</ContentSlot>
+
+## Solutions
+
+<ContentSlot label="Solutions">
+  How each challenge was solved. A short, freshly written illustrative config
+  snippet can go here; never one copied from the real system.
+</ContentSlot>
+
+## Outcome
+
+<ContentSlot label="Outcome">
+  A real result, even approximate: how many users or products moved to SSO,
+  fewer login support tickets, faster onboarding. No number appears until you
+  give one.
+</ContentSlot>
+
+## What I'd do differently
+
+<ContentSlot label="What I'd do differently">
+  One or two honest lessons.
+</ContentSlot>
