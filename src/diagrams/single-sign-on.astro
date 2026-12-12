@@ -19,15 +19,13 @@ const { variant = "band", caption } = Astro.props;
 
 <Diagram
   title="Single sign-on"
-  alt="Domain users and external users reach the browser. The browser authenticates with Keycloak, by Kerberos ticket or by login form. Keycloak checks Active Directory and issues OIDC tokens to the application."
+  alt="A user signed in to the corporate Windows domain opens the application in a browser. The browser authenticates with Keycloak using a Kerberos ticket, Keycloak checks Active Directory, and the application receives OIDC tokens from Keycloak."
   wideViewBox="0 0 910 240"
   tallViewBox="0 0 360 330"
   variant={variant}
   caption={caption}
-  pending="Confirm the flow (questions in the PR) before this ships."
 >
-  <Box x={20} y={30} w={150} h={40} label="Domain user" />
-  <Box x={20} y={110} w={150} h={40} label="External user" />
+  <Box x={20} y={70} w={150} h={40} label="Domain user" />
   <Box x={230} y={70} w={140} h={40} label="Browser" />
   <Box
     x={440}
@@ -42,14 +40,8 @@ const { variant = "band", caption } = Astro.props;
   <Box x={440} y={180} w={180} h={40} label="Active Directory" />
   <Arrow
     points={[
-      [170, 50],
-      [228, 82],
-    ]}
-  />
-  <Arrow
-    points={[
-      [170, 130],
-      [228, 98],
+      [170, 90],
+      [228, 90],
     ]}
   />
   <Arrow
@@ -76,22 +68,15 @@ const { variant = "band", caption } = Astro.props;
   />
 
   <Fragment slot="tall">
-    <Box x={20} y={20} w={150} h={40} label="Domain user" />
-    <Box x={190} y={20} w={150} h={40} label="External user" />
+    <Box x={105} y={20} w={150} h={40} label="Domain user" />
     <Box x={100} y={100} w={160} h={40} label="Browser" />
     <Box x={80} y={180} w={200} h={56} label="Keycloak" accent />
     <Box x={20} y={280} w={140} h={40} label="AD" />
     <Box x={200} y={280} w={140} h={40} label="Application" />
     <Arrow
       points={[
-        [95, 60],
-        [160, 98],
-      ]}
-    />
-    <Arrow
-      points={[
-        [265, 60],
-        [200, 98],
+        [180, 60],
+        [180, 98],
       ]}
     />
     <Arrow
@@ -99,6 +84,7 @@ const { variant = "band", caption } = Astro.props;
         [180, 140],
         [180, 178],
       ]}
+      label={{ x: 190, y: 164, text: "SPNEGO", anchor: "start" }}
     />
     <Arrow
       points={[

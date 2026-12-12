@@ -19,12 +19,11 @@ const { variant = "band", caption } = Astro.props;
 
 <Diagram
   title="Audit trail"
-  alt="A user changes a regulated record through the application. The change is saved to the record, and an audit entry records who made it, what changed, when and why. Reviewers read the audit entries."
+  alt="A user changes a regulated record through the application. The change is saved, and an audit entry records who made it, what changed, when and why. Reviewers read the audit entries."
   wideViewBox="0 0 910 220"
   tallViewBox="0 0 360 380"
   variant={variant}
   caption={caption}
-  pending="a generic sketch. Confirm the flow (questions in the PR) before this ships."
 >
   <Box x={20} y={40} w={140} h={40} label="User" />
   <Box
@@ -33,7 +32,7 @@ const { variant = "band", caption } = Astro.props;
     w={190}
     h={70}
     label="Application"
-    sub="create, update, delete"
+    sub="changes a record"
   />
   <Box x={540} y={40} w={170} h={40} label="Regulated record" />
   <Box
@@ -85,7 +84,7 @@ const { variant = "band", caption } = Astro.props;
       w={190}
       h={60}
       label="Application"
-      sub="create, update, delete"
+      sub="changes a record"
     />
     <Box x={10} y={210} w={160} h={40} label="Record" />
     <Box

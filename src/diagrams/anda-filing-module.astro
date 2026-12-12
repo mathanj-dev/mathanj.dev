@@ -19,14 +19,14 @@ const { variant = "band", caption } = Astro.props;
 
 <Diagram
   title="Regulatory filing module"
-  alt="Regulatory users enter filing data through the module. The module stores it in a structured data model and produces the filing output from it."
+  alt="The filing module stores filing data in a structured data model and produces the filing output from it. Where the data comes from is still to be confirmed."
   wideViewBox="0 0 910 170"
-  tallViewBox="0 0 360 300"
+  tallViewBox="0 0 360 230"
   variant={variant}
   caption={caption}
-  pending="a generic sketch. Confirm the flow (questions in the PR) before this ships."
+  pending="where does the filing data come from? Not entered through the module's screens, so the source box is a placeholder."
 >
-  <Box x={20} y={30} w={170} h={40} label="Regulatory user" />
+  <Box x={20} y={20} w={170} h={60} label="Data source" sub="to confirm" />
   <Box x={260} y={20} w={190} h={60} label="Filing module" />
   <Box x={260} y={110} w={190} h={50} label="Data model" accent />
   <Box x={700} y={20} w={190} h={60} label="Filing output" />
@@ -53,28 +53,28 @@ const { variant = "band", caption } = Astro.props;
   />
 
   <Fragment slot="tall">
-    <Box x={95} y={20} w={170} h={40} label="Regulatory user" />
-    <Box x={85} y={95} w={190} h={50} label="Filing module" />
-    <Box x={10} y={200} w={160} h={50} label="Data model" accent />
-    <Box x={190} y={200} w={160} h={50} label="Filing output" />
+    <Box x={95} y={10} w={170} h={50} label="Data source" sub="to confirm" />
+    <Box x={85} y={90} w={190} h={45} label="Filing module" />
+    <Box x={10} y={170} w={160} h={50} label="Data model" accent />
+    <Box x={190} y={170} w={160} h={50} label="Filing output" />
     <Arrow
       points={[
         [180, 60],
-        [180, 93],
+        [180, 88],
       ]}
     />
     <Arrow
       points={[
-        [140, 145],
-        [100, 198],
+        [140, 135],
+        [100, 168],
       ]}
       accent
       both
     />
     <Arrow
       points={[
-        [220, 145],
-        [260, 198],
+        [220, 135],
+        [260, 168],
       ]}
     />
   </Fragment>
