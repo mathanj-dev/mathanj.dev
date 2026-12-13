@@ -8,72 +8,88 @@ context: Life-sciences SaaS platform
 stack: [Keycloak, OIDC, Kerberos, Active Directory, Moqui]
 order: 1
 featured: true
+period: March 2026
 diagram: single-sign-on
-draft: true
+draft: false
 ---
 
 ## Overview
 
-Single sign-on for a life-sciences SaaS platform, with Keycloak as the identity provider. Users on the corporate Active Directory domain sign in with Kerberos, users without an AD account sign in with Keycloak, and the platform's applications receive OIDC tokens.
+Single sign-on for a regulated life-sciences SaaS platform, with Keycloak as the identity provider. Users on the corporate Active Directory domain are signed in silently with Kerberos, directory users on other machines sign in on Keycloak's login page, and users without a directory account keep their application login. Keycloak decides who you are; the application decides what you can do.
 
-<ContentSlot label="Overview">
-  Two or three more sentences in your words: which products it covered, and who
-  signs in (internal staff, customer users, or both).
-</ContentSlot>
+The platform has two web products, a main application and a separate data platform, each running on its own cloud server. Both are registered with the same Keycloak realm, so signing in to one signs you in to the other. The people signing in are our customers' employees, and SSO is live in production on both products.
 
 ## Problem
 
-<ContentSlot label="Problem">
-  How did people sign in before? What was broken or missing, and who felt it:
-  users, administrators, or customers' IT and validation teams?
-</ContentSlot>
+Before SSO, people signed in to the platform with a separate username and password that lived only in the application. Customers already manage their staff in Active Directory, so every new starter, leaver or password change had to be handled twice, and users had one more password to remember.
+
+In a regulated environment that matters more than usual. Who can sign in, how they prove it and when access is removed are all things an auditor looks at, so a second, separately managed set of accounts is a risk as well as a nuisance.
+
+The goal was simple to state: let people use the Windows sign-in they already have, keep a password option for people who aren't on a domain machine, and keep the platform's own control over who is allowed in and what they can see.
 
 ## Architecture
 
-<ContentSlot label="Architecture">
-  Walk through the diagram: realms and clients, how Kerberos and the login form
-  fit together, and how the applications validate tokens and map roles.
-</ContentSlot>
+The design rests on one rule: **Keycloak authenticates, the application authorizes.**
+
+1. The browser opens the application. If there's no session, the application sends the user to Keycloak using the standard OpenID Connect authorization-code flow.
+2. On a domain-joined machine, the browser presents its Kerberos ticket and Keycloak signs the user in without a prompt. Directory users on other machines get Keycloak's login form, which checks the password against Active Directory.
+3. Keycloak returns an authorization code to the application's server, which exchanges it for tokens using a client secret. The tokens stay on the server.
+4. The server reads the user's email from the token and looks for an existing account with that email. If there is none, the user sees a clear "no access" page. Accounts are never created automatically.
+5. If the account exists, the server starts a normal application session. The browser holds only an HttpOnly session cookie, never a token.
+6. Which product a user may open is decided by security groups inside the application, not by directory groups.
+7. Users who have no Active Directory account skip Keycloak and sign in with their application account and password.
+
+The front end and the API are served from one origin through a reverse proxy, so the session cookie is first-party and there's no cross-origin setup to get wrong.
+
+The second product is registered as its own OpenID Connect client on the same realm. The team had proposed a custom signed relay token to pass the login from one product to the other. I recommended against it: two standard clients give the same single sign-on with no custom cryptography, no shared token store and much less to justify in a validation audit.
 
 <Decision title="Why Keycloak">
-  <ContentSlot label="Decision">
-    What else was considered, for example a hosted identity service or building
-    on the framework's own authentication, and why Keycloak won.
-  </ContentSlot>
+
+Keycloak does everything this needed out of the box: OpenID Connect, a read-only connection to Active Directory over LDAP, and Kerberos (SPNEGO) for silent sign-in. It's open source and self-hosted, so identity stays inside the platform's own infrastructure. The application framework also had an open-source SSO component that speaks OpenID Connect, so the application side was integration work rather than a security library written from scratch.
+
+The alternative was to keep the framework's own password login as the only way in. That would have kept a second set of passwords for every customer and given domain users no silent sign-in, so the framework login stays only for users without a directory account.
+
 </Decision>
 
 ## My responsibilities
 
-<ContentSlot label="My responsibilities">
-  What you designed, built or decided yourself, and what the team or the founder
-  owned. This also sets the Role fact above.
-</ContentSlot>
+I designed and built this myself, from the proof of concept to production:
+
+- Designed the architecture and chose Keycloak and OpenID Connect.
+- Built the proof of concept first, to prove the framework's SSO component and its dependency worked before the full build.
+- Set up Keycloak, the Active Directory connection and Kerberos, and integrated both products.
+- Wrote two step-by-step runbooks, one for the Windows and directory side and one for the application servers.
+- Diagnosed the directory connection and Kerberos problems described below.
+- Kept the existing password login running alongside SSO until SSO passed a set of staging tests.
 
 ## Challenges
 
-<ContentSlot label="Challenges">
-  The two or three hardest problems, for example Kerberos and SPNEGO setup
-  across domains, browser configuration, or mapping directory groups to
-  application roles.
-</ContentSlot>
+- **Silent sign-in is unforgiving about directory details.** Kerberos only works when the service principal and keytab match the login host exactly, each user's principal name matches their account name, and the browser trusts the login host for Windows authentication. Get one wrong and users quietly fall back to the password form, often only some users.
+- **The directory connection wouldn't bind.** Keycloak could reach Active Directory but couldn't authenticate its own service account.
+- **Getting the session to land in the right place behind a proxy.** With TLS ended at the reverse proxy and separate host names for the front end and the API, the login callback and session cookie could end up on the wrong origin, and the browser application never saw that the user was signed in.
+- **Password logins failed on non-domain machines,** even though silent sign-in worked.
+- **Regulatory re-authentication.** Electronic-signature rules expect users to re-enter credentials at the moment they sign, which doesn't fit neatly with a login that has no local password and can be silent.
 
 ## Solutions
 
-<ContentSlot label="Solutions">
-  How each challenge was solved. A short, freshly written illustrative config
-  snippet can go here; never one copied from the real system.
-</ContentSlot>
+- **Directory rules written down and enforced.** I documented the account rules (principal name must match the account name), regenerated the service principal and keytab for the new host names, and added the login host to the browsers' trusted intranet zone.
+- **Directory bind fixed.** The service account's principal name was in the wrong format and the bind path pointed at the default users container instead of the service-accounts unit. Correcting both fixed it.
+- **One origin for the browser.** The application builds its callback address and cookie on the front-end host, the proxy passes the original protocol and host headers through, and the application's external base URL is set explicitly. One configuration value written with an environment-default syntax was being evaluated as code and stopped the app from starting; plain values fixed that.
+- **Password logins over LDAP.** Keycloak was trying to check form passwords with a Kerberos service it couldn't reach. Switching form logins to a direct LDAP check fixed them, and silent sign-in kept working because it uses the keytab.
+- **Re-authentication at signing time.** I created a dedicated client in the Keycloak realm for re-authentication, so a user signing a record proves who they are again at that moment.
+
+An illustrative example, with made-up values: silent sign-in needs each user's principal name to match their account name.
+
+```powershell
+New-ADUser -Name "Jane Example" -SamAccountName "jexample" `
+  -UserPrincipalName "jexample@example.local" `
+  -EmailAddress "jane@example.com"
+```
 
 ## Outcome
 
-<ContentSlot label="Outcome">
-  A real result, even approximate: how many users or products moved to SSO,
-  fewer login support tickets, faster onboarding. No number appears until you
-  give one.
-</ContentSlot>
+SSO is live in production on both products. Customers' employees on domain machines open the application and are signed in without typing anything, other directory users sign in on one login page with their directory password, and users without a directory account still have their application login. Access is granted only to accounts the platform has set up, so the customer's directory controls identity while the platform keeps control of permissions, and one login carries across both products.
 
 ## What I'd do differently
 
-<ContentSlot label="What I'd do differently">
-  One or two honest lessons.
-</ContentSlot>
+**Write down the directory rules before the first user is onboarded.** Most of my Kerberos debugging traced back to account details nobody had written down: the principal name format, which part of the directory holds service accounts, and which hosts browsers must trust. A one-page checklist for directory administrators, written at the start, would have caught most of these problems before they happened and made every new customer's setup repeatable.
