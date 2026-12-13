@@ -1,6 +1,7 @@
 ---
 /**
- * Single sign-on: two kinds of user, one identity provider, one app.
+ * Single sign-on: AD users through Keycloak, non-AD users straight to
+ * the application with its own login.
  * Redrawn generically; no product or host names.
  */
 import Arrow from "@/components/diagram/Arrow.astro";
@@ -19,7 +20,7 @@ const { variant = "band", caption } = Astro.props;
 
 <Diagram
   title="Single sign-on"
-  alt="Users signed in to the corporate Active Directory domain and users without an AD account both reach the application through the browser. Keycloak authenticates domain users with a Kerberos ticket checked against Active Directory, and other users with a Keycloak account. The application receives OIDC tokens from Keycloak."
+  alt="Active Directory users and users without an AD account both reach the application through the browser. AD users go through Keycloak, which signs them in with a Kerberos ticket or their AD password, checked against Active Directory, and hands the login to the application with the OIDC authorization-code flow. Users without an AD account skip Keycloak and sign in to the application with their application account and password."
   wideViewBox="0 0 910 240"
   tallViewBox="0 0 360 330"
   variant={variant}
@@ -44,14 +45,14 @@ const { variant = "band", caption } = Astro.props;
       [160, 50],
       [298, 84],
     ]}
-    label={{ x: 222, y: 44, text: "Kerberos" }}
+    label={{ x: 172, y: 38, text: "Kerberos or AD password", anchor: "start" }}
   />
   <Arrow
     points={[
       [160, 130],
       [298, 96],
     ]}
-    label={{ x: 222, y: 146, text: "Keycloak account" }}
+    label={{ x: 222, y: 146, text: "App account" }}
   />
   <Arrow
     points={[
@@ -65,7 +66,7 @@ const { variant = "band", caption } = Astro.props;
       [768, 90],
     ]}
     accent
-    label={{ x: 714, y: 80, text: "OIDC tokens" }}
+    label={{ x: 714, y: 80, text: "OIDC code flow" }}
   />
   <Arrow
     points={[
@@ -73,6 +74,15 @@ const { variant = "band", caption } = Astro.props;
       [580, 178],
     ]}
     label={{ x: 590, y: 157, text: "AD users only", anchor: "start" }}
+  />
+  <Arrow
+    points={[
+      [365, 70],
+      [365, 22],
+      [835, 22],
+      [835, 68],
+    ]}
+    label={{ x: 600, y: 15, text: "App account and password, no Keycloak" }}
   />
 
   <Fragment slot="tall">
@@ -112,6 +122,15 @@ const { variant = "band", caption } = Astro.props;
         [265, 278],
       ]}
       accent
+    />
+    <Arrow
+      points={[
+        [260, 120],
+        [350, 120],
+        [350, 256],
+        [300, 256],
+        [300, 278],
+      ]}
     />
   </Fragment>
 </Diagram>
