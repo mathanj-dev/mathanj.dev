@@ -4,7 +4,7 @@ description: Practical notes on Keycloak with Active Directory Kerberos and Open
 date: 2026-12-19
 tags: [Keycloak, Kerberos, OIDC, Active Directory, SSO]
 related: single-sign-on
-draft: true
+draft: false
 ---
 
 This year I built single sign-on for a life-sciences platform that is still in development. Keycloak is the identity provider. Users on a Windows domain machine open the application and are signed in without typing anything, other directory users get one login page, and the application talks to Keycloak over OpenID Connect. It runs on our own servers against our own Active Directory, and it is built so a customer's existing directory can be connected the same way.
@@ -123,7 +123,7 @@ If you find yourself designing a token to pass a login between two apps that sha
 
 ## Re-authentication for electronic signatures
 
-Regulated software often needs a user to prove who they are again at the moment they sign a record. That sits awkwardly with silent sign-in, where the user may never type a password at all. We handled it with a dedicated client in the realm used only for re-authentication at signing time, separate from the normal login.
+Regulated software often needs a user to prove who they are again at the moment they sign a record. That sits awkwardly with silent sign-in, where the user may never type a password at all. We handled it with a dedicated client in the realm used only for re-authentication at signing time, separate from the normal login. That client always asks for the password, even on a domain machine, so a signature is never completed by a silent Kerberos login.
 
 The standard OpenID Connect tools for this are worth knowing whatever your setup: a request with `prompt=login` (or `max_age=0`) asks the provider to authenticate the user again, and the `auth_time` claim in the returned ID token lets the application check that it really happened just now.
 
