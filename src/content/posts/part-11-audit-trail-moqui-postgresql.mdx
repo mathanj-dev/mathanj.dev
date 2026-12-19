@@ -1,0 +1,166 @@
+---
+title: "A Part 11 audit trail in Moqui and PostgreSQL: what the framework gives you and what it doesn't"
+description: Practical notes on building a 21 CFR Part 11-style audit trail on Moqui's entity audit log and PostgreSQL, and the gaps you have to close yourself.
+date: 2026-12-19
+tags: [Moqui, PostgreSQL, 21 CFR Part 11, GMP, Audit trail]
+related: gmp-audit-trail
+draft: true
+---
+
+This year I worked on the audit trail for regulated records on a life-sciences platform that is still in development: controlled documents, deviations, CAPA and training records. Every change to one of those records has to show who made it, what changed, when, and why.
+
+The platform runs on the Moqui Framework with PostgreSQL. Moqui already has a field-level audit log, so the work was less about building an audit trail from scratch and more about knowing exactly what the built-in one does, and closing the gaps between that and what an inspector expects. These are my notes. Entity names, IDs and values in the examples are made up.
+
+## Start from what the regulation asks, not from the framework
+
+It is worth reading the actual requirement before opening any code. 21 CFR 11.10(e) asks for secure, computer-generated, time-stamped audit trails that independently record the date and time of entries and actions that create, modify or delete electronic records. Changes must not obscure previously recorded information, and the trail has to be kept as long as the records themselves and be available for review.
+
+Part 11 itself doesn't ask for a reason for change. That comes from the GMP rules around it: EU GMP Annex 11, for example, says the reason should be documented when GMP-relevant data is changed or deleted, and most quality processes expect it anyway.
+
+Turned into engineering requirements, that is:
+
+- Every create, change and **delete** of a regulated field leaves an entry.
+- Each entry has the user, a server-generated time, the record, the field, the old value, the new value and the reason.
+- The entry is written by the system, not by the user or by screen code that could forget.
+- Entries can't be edited or removed.
+- A reviewer can read a record's history in plain language.
+
+Keep that list next to you, because the framework covers most of it but not all of it.
+
+## What Moqui gives you
+
+You turn the audit log on per field in the entity definition, or for a whole entity:
+
+```xml title="Turning on the audit log · illustrative"
+<entity entity-name="Deviation" package="example.quality">
+    <field name="deviationId" type="id" is-pk="true"/>
+    <field name="statusId" type="id" enable-audit-log="true"/>
+    <field name="title" type="text-medium" enable-audit-log="true"/>
+    <field name="rootCause" type="text-long" enable-audit-log="update"/>
+</entity>
+```
+
+`true` logs the initial value on create and every change after it. `update` skips the create and only logs changes. Setting `enable-audit-log` on the `entity` element makes it the default for every field without its own setting, including the automatic `lastUpdatedStamp` field.
+
+When a value is saved through the entity facade, Moqui compares each audited field with its old value and, for each one that changed, creates a row in `moqui.entity.EntityAuditLog`. In PostgreSQL that is the `entity_audit_log` table. Each row holds:
+
+- the entity name and the record's primary key (`pk_primary_value`, plus two more columns for composite keys),
+- the field name, `old_value_text` and `new_value_text`,
+- `change_reason`,
+- `changed_date`, `changed_by_user_id` and `changed_in_visit_id`,
+- `artifact_stack`, which names the screen and service chain that made the change. That is surprisingly useful when someone asks how a value was changed, not just by whom.
+
+Three details make this a good base for a regulated audit trail:
+
+- **It runs in the same transaction.** The log entry is created by a synchronous service call inside the save, so the change and its entry commit or roll back together. There is never a saved change without its entry. The cost is that if the audit write fails, the user's save fails too, which is exactly what you want here.
+- **The entity is create-only.** `EntityAuditLog` is marked `create-only="true"`, so the entity facade refuses to update or delete its rows.
+- **It is already indexed by record.** The framework defines indexes on the entity name and primary key, which is how you will read the history.
+
+## The gaps you have to close yourself
+
+### The reason for change is optional and per field
+
+Moqui does store a reason, but only if it finds one. For each changed field it looks in the current context for a value named `<fieldName>_changeReason`. If there is none, the entry is written without a reason and nothing complains.
+
+So the work is to make the reason a required part of the save, not something a screen may or may not pass. We made the reason a required input of the save, so the save is refused without one, and the same reason is put in front of every audited field it changes:
+
+```xml title="A save that can't run without a reason · illustrative"
+<service verb="update" noun="Deviation">
+    <in-parameters>
+        <parameter name="deviationId" required="true"/>
+        <auto-parameters entity-name="example.quality.Deviation" include="nonpk"/>
+        <parameter name="changeReason" required="true"/>
+    </in-parameters>
+    <actions>
+        <script>
+            // EntityAuditLog reads the reason per field from <fieldName>_changeReason
+            for (String fieldName in ['statusId', 'title', 'rootCause'])
+                context.put(fieldName + '_changeReason', changeReason)
+        </script>
+        <entity-find-one entity-name="example.quality.Deviation" value-field="deviation" for-update="true"/>
+        <entity-set value-field="deviation" include="nonpk"/>
+        <entity-update value-field="deviation"/>
+    </actions>
+</service>
+```
+
+Because the reason travels with the save and is written in the same transaction, every entry carries the reason that was given for that exact change, not one typed earlier or for a different record.
+
+### Deletes are not logged
+
+Moqui writes audit entries on create and update. A delete through the entity facade removes the row and leaves no entry in `EntityAuditLog`. For Part 11 that is a real gap, because a deleted record has to be accounted for too.
+
+The simplest answer is not to delete regulated records at all. A record that is no longer valid is retired or cancelled through a status change, and the status field is audited like any other, with a reason. The record and its whole history stay readable.
+
+### Coverage is opt-in, field by field
+
+Nothing tells you that a regulated field was added without `enable-audit-log`. It just isn't logged. We treated each regulated entity's audited fields as part of its definition, and checking them as part of adding a new regulated entity.
+
+If I did it again, I would automate that check. Moqui can list its entity definitions at runtime, so a test can walk the regulated packages and fail on any field that isn't audited and isn't on an explicit allow-list (primary keys, technical fields). A missed field then breaks the build instead of surfacing in an inspection.
+
+### The audit log only sees saves that go through the framework
+
+Two things bypass it. Code can switch the audit log off for an operation by calling `disableEntityAuditLog()` on `ec.artifactExecution`, which is handy for bulk data loads and dangerous anywhere else. And any write that doesn't go through the entity facade, such as plain SQL from a script or a database console, leaves no entry. Both are worth a search in code review, and the second is a reason to keep direct database write access to a very small group.
+
+### Values are stored as text, IDs and all
+
+`old_value_text` and `new_value_text` are plain text, cut at 4,000 characters. A status change is stored as one internal ID replacing another, and a long text field changed near its end may show no visible difference in the stored values. Plan for long fields on purpose: keep the regulated content of large documents under their own versioning, and audit the fields that describe them.
+
+### Know which time zone your timestamps are in
+
+On PostgreSQL, Moqui's `date-time` type maps to `TIMESTAMP` without a time zone. The stored value means "the time in whatever zone the application server was running in". Pin the JVM to a fixed zone (UTC is the usual choice) from day one, and show the zone in the history view. Changing it later shifts the meaning of every entry already written.
+
+## Making the table append-only in the database too
+
+`create-only` stops the application from changing audit entries. It doesn't stop the database. Moqui usually connects as the owner of its tables, so revoking privileges from that role doesn't hold up well. A trigger does:
+
+```sql title="Refuse updates, deletes and truncates · illustrative"
+CREATE FUNCTION refuse_audit_change() RETURNS trigger AS $$
+BEGIN
+    RAISE EXCEPTION 'entity_audit_log is append-only';
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER entity_audit_log_no_change
+    BEFORE UPDATE OR DELETE ON entity_audit_log
+    FOR EACH ROW EXECUTE FUNCTION refuse_audit_change();
+
+-- TRUNCATE doesn't fire row triggers, so it needs its own
+CREATE TRIGGER entity_audit_log_no_truncate
+    BEFORE TRUNCATE ON entity_audit_log
+    FOR EACH STATEMENT EXECUTE FUNCTION refuse_audit_change();
+```
+
+The owner can still drop the trigger, so this doesn't make tampering impossible. It makes it deliberate, and it stops the accidental `DELETE` from a console session on a busy day. Keep the trigger in your database migrations, not in someone's notes.
+
+## Reading the history
+
+A reviewer always asks about one record, so the history query goes straight to the record index:
+
+```sql title="One record's history · illustrative"
+SELECT changed_date, changed_by_user_id, changed_field_name,
+       old_value_text, new_value_text, change_reason
+FROM entity_audit_log
+WHERE changed_entity_name = 'example.quality.Deviation'
+  AND pk_primary_value = 'DEV-1042'
+ORDER BY changed_date;
+```
+
+Raw rows are not something to show a quality reviewer or an inspector. The history screen we built shows field labels instead of field names and display values instead of internal IDs, in time order, per record. Two things help:
+
+- **Resolve values when you display them, not when you store them.** The audit row keeps the ID that was actually saved. The screen looks up the status description or user name at display time, so the stored record stays exactly what the system wrote.
+- **Group one save into one event.** All entries from one save share the same `changed_date`, user and visit, so they can be shown together as "changed status and root cause, reason: …" instead of as separate lines.
+
+## A checklist before you call it done
+
+- Every regulated field has `enable-audit-log`, and a test fails when one doesn't.
+- Every save of a regulated record requires a reason, and the reason reaches `<fieldName>_changeReason` for each changed field.
+- Regulated records are retired with an audited status change, never deleted.
+- `disableEntityAuditLog()` and raw SQL writes are flagged in code review.
+- The audit table refuses updates, deletes and truncates at the database level.
+- The application server runs in a fixed time zone, and the history view shows it.
+- Long regulated content has its own versioning, not just the 4,000-character audit columns.
+- The history view shows labels and display values, grouped by save.
+- The list of audited fields per module is agreed with the quality team before building, not discovered afterwards.
+
+Most of this is small. The part that takes time is the last item: deciding what counts as regulated is a quality decision, and getting it agreed early is what makes the rest checkable.
