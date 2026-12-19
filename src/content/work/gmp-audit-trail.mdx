@@ -16,52 +16,59 @@ draft: true
 
 An audit trail for GMP-regulated records on a life-sciences SaaS platform: every change to a regulated record has to be traceable to who made it, what changed, when, and why.
 
-<ContentSlot label="Overview">
-  Two or three more sentences in your words: which records and modules it
-  covers, and who relies on it (quality teams, auditors, inspectors).
-</ContentSlot>
+The platform runs quality processes for pharmaceutical and life-sciences companies, such as controlled documents, quality events like deviations and CAPA, and training records. When a customer's quality team or an inspector asks how a record reached its current state, the answer has to come from the system itself, not from someone's memory.
 
 ## Problem
 
-<ContentSlot label="Problem">
-  What existed before, and why it was not enough for GMP and 21 CFR Part 11
-  expectations.
-</ContentSlot>
+GMP rules and 21 CFR Part 11 expect a secure, computer-generated, time-stamped audit trail. It must record who created, changed or deleted a record and when, it must keep the previous value, and it must not hide or overwrite anything. Most quality processes also expect a reason for the change.
+
+The application framework already offers field-level change logging. It records old and new values with a user and a time, but it has no reason for the change, and coverage depended on each entity being configured by hand. Reviewers also needed to read the history inside the application, in plain language, not as raw table and field names.
 
 ## Architecture
 
-<ContentSlot label="Architecture">
-  How changes are captured (framework hooks, service layer, database), where
-  entries are stored, and how they are protected from edits. The diagram is
-  redrawn from your answer.
-</ContentSlot>
+The rule is simple: **a regulated record cannot change without leaving an entry, and an entry never changes once written.**
+
+1. A user edits a regulated record in the application. Before the save goes through, the application asks for a reason for the change, and the save is refused without one.
+2. The save runs through the service layer, in the same database transaction as the change itself.
+3. For every changed field, an audit entry is written with the user, the server time, the record and field, the old value, the new value, and the reason.
+4. Entries live in PostgreSQL alongside the data they describe, in their own table. The application offers no way to edit or delete them.
+5. Reviewers open a record's history inside the application, which shows each change in readable terms: who, when, what changed from what to what, and why.
+
+Writing the entry in the same transaction as the change means the two succeed or fail together, so there's never a saved change without its audit entry.
+
+<Decision title="Why build on the framework's change log">
+
+The framework's own change log already records old and new values, the user and the time for every configured field, at the data layer, so no screen or service can skip it. Extending it to carry a reason for the change and to cover every regulated entity kept one mechanism for the whole platform.
+
+The alternative was database triggers. They catch every write, including ones from outside the application, but they don't know which application user made the change or why, and they move business logic into the database, where it's harder to test and version.
+
+</Decision>
 
 ## My responsibilities
 
-<ContentSlot label="My responsibilities">
-  What you designed, built or decided yourself, and what others owned.
-</ContentSlot>
+- Worked out the audit trail requirements from GMP and 21 CFR Part 11 expectations.
+- Designed how audit entries are captured and stored, including the reason for change.
+- Built the server-side capture in the service layer.
+- Built the history view that reviewers use inside the application.
 
 ## Challenges
 
-<ContentSlot label="Challenges">
-  For example: capturing old and new values without slowing writes, recording a
-  reason for change, or keeping the trail readable for reviewers.
-</ContentSlot>
+- **No reason for change.** The framework's change log knew what changed but not why, and the reason had to be tied to the exact save it explained.
+- **Uneven coverage.** Logging was switched on entity by entity, so a regulated field could be missed without anyone noticing.
+- **Readable for reviewers.** Raw entries hold internal entity and field names and IDs, which mean nothing to a quality reviewer or an inspector.
+- **Growing history.** Every change to every regulated field adds rows, so reading a record's history had to stay fast as the table grew.
 
 ## Solutions
 
-<ContentSlot label="Solutions">How each challenge was solved.</ContentSlot>
+- **Reason captured with the save.** The reason is a required input of the save itself and is written in the same transaction as the change, so every entry carries the reason that was given for it.
+- **Coverage treated as a requirement.** Each regulated entity's audited fields are part of its definition, and checking them is part of adding a new regulated entity.
+- **A history view in plain language.** The history screen shows field labels and display values instead of internal names and IDs, in time order, per record.
+- **Indexed by record.** History is always read for one record, so entries are indexed by record, which keeps the history view fast as the table grows.
 
 ## Outcome
 
-<ContentSlot label="Outcome">
-  A real result, even approximate: modules covered, audits or customer
-  validations it supported. No number appears until you give one.
-</ContentSlot>
+The audit trail is live in production on the platform's regulated records. Customers' quality teams and auditors can see, for any record, who changed it, what changed, when, and the reason they gave.
 
 ## What I'd do differently
 
-<ContentSlot label="What I'd do differently">
-  One or two honest lessons.
-</ContentSlot>
+**Agree on the list of audited fields with the quality team first.** Deciding which fields are regulated is a quality decision, not a technical one. A short, signed-off list per module, agreed before building, would have made coverage something to check against rather than something to discover.
