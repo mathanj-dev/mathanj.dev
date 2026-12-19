@@ -1,0 +1,141 @@
+---
+title: "Silent sign-in with Keycloak, Kerberos and OIDC: what it depends on"
+description: Practical notes on Keycloak with Active Directory Kerberos and OpenID Connect, and the directory details that make or break silent sign-in.
+date: 2026-12-19
+tags: [Keycloak, Kerberos, OIDC, Active Directory, SSO]
+related: single-sign-on
+draft: true
+---
+
+This year I built single sign-on for a life-sciences platform that is still in development. Keycloak is the identity provider. Users on a Windows domain machine open the application and are signed in without typing anything, other directory users get one login page, and the application talks to Keycloak over OpenID Connect. It runs on our own servers against our own Active Directory, and it is built so a customer's existing directory can be connected the same way.
+
+The OpenID Connect side was the easy part. Most of my time went into Kerberos and the directory, and almost every problem came down to a detail that nobody had written down. These are the notes I wish I had at the start. All names and values in the examples are made up.
+
+## Keep one rule: Keycloak authenticates, the application authorizes
+
+Before any configuration, decide where each decision lives. In my setup Keycloak answers one question, "who is this person?", and the application answers everything else.
+
+- The application reads the user's email from the ID token and looks for an existing account with that email.
+- If there is no account, the user gets a clear "no access" page. Accounts are never created automatically on first login.
+- Permissions come from security groups inside the application, not from directory groups.
+
+This keeps the directory in charge of identity (joiners, leavers, password policy) without letting a change in the directory quietly grant access to the application. It also means you can switch identity providers later without touching the permission model.
+
+<Decision title="Why not map directory groups to roles?">
+
+It is tempting, because it means less work for administrators. But it moves access decisions into a system the application team doesn't control, and in a regulated product someone has to be able to show who granted access and when. Keeping roles in the application keeps that record in one place, at the cost of one extra step when onboarding a user.
+
+</Decision>
+
+## How silent sign-in actually works
+
+It helps to know the exchange, because every failure is one of these steps going wrong.
+
+1. The application redirects the browser to Keycloak's authorization endpoint.
+2. Keycloak replies with `401 Unauthorized` and the header `WWW-Authenticate: Negotiate`.
+3. If the browser trusts that host for Windows authentication, it asks the domain controller for a service ticket for `HTTP/<login host>`.
+4. The browser sends that ticket back in an `Authorization: Negotiate ...` header.
+5. Keycloak decrypts the ticket with its keytab, gets the user's Kerberos principal, finds the matching user in the directory over LDAP, and continues the login.
+
+If any step fails, the browser doesn't show an error. It just falls back to the login form. That is why Kerberos problems are so easy to miss: the system "works", only not silently, and sometimes only for some users.
+
+## The things that have to match
+
+### The service principal must match the login host exactly
+
+The browser builds the service principal name from the host name in the address bar. If users reach Keycloak at `sso.example.local`, the directory needs an `HTTP/sso.example.local` principal registered on one service account, and Keycloak needs a keytab for exactly that principal.
+
+```powershell title="Register the principal and export a keytab · illustrative"
+# Check nothing else already claims the principal: duplicates break Kerberos
+setspn -Q HTTP/sso.example.local
+
+# Map the principal to the service account and export a keytab
+ktpass /out keycloak.keytab `
+  /princ HTTP/sso.example.local@EXAMPLE.LOCAL `
+  /mapuser svc-keycloak@example.local `
+  /crypto AES256-SHA1 /ptype KRB5_NT_PRINCIPAL /pass *
+```
+
+When the host name changes, for example when you move to a new domain, the principal and the keytab have to be regenerated. We had to do exactly that when our host names changed.
+
+On a client machine, `klist` after a login attempt shows whether the browser got a ticket for `HTTP/sso.example.local`. If there is no ticket, the problem is on the browser or directory side, not in Keycloak.
+
+### The browser must trust the login host
+
+Browsers only send Kerberos tickets to hosts they are told to trust. On Windows, Edge and Chrome follow the Local intranet zone, so adding the login host there (usually by group policy) is enough. Firefox has its own setting, `network.negotiate-auth.trusted-uris`. A user whose machine misses the policy gets the password form and nothing else looks wrong.
+
+### The user's principal must lead back to their account
+
+Keycloak gets a Kerberos principal from the ticket and has to find the same person in the directory. In our setup this only worked reliably when each user's principal name matched their account name, so that became a written rule for creating accounts.
+
+```powershell title="A user whose principal matches the account name · illustrative"
+New-ADUser -Name "Jane Example" -SamAccountName "jexample" `
+  -UserPrincipalName "jexample@example.local" `
+  -EmailAddress "jane@example.com"
+```
+
+The email attribute matters too, because that is what the application uses to find the account.
+
+## The LDAP connection is a separate problem
+
+Keycloak also needs a read-only LDAP connection to look users up. Ours could reach the directory but couldn't authenticate its own service account. Two things were wrong: the bind name was in the wrong format, and the users path pointed at the default `CN=Users` container when the account lived in a service-accounts unit.
+
+The fix that saves the most time is to test the bind outside Keycloak first, with the exact values you plan to enter:
+
+```bash title="Test the bind before configuring Keycloak · illustrative"
+ldapsearch -H ldaps://dc1.example.local \
+  -D "CN=svc-keycloak,OU=Service Accounts,DC=example,DC=local" -W \
+  -b "OU=Staff,DC=example,DC=local" "(sAMAccountName=jexample)" mail
+```
+
+If that returns the user's email, the same values will work in Keycloak's user federation settings. If it doesn't, the error is about the directory, and you have saved yourself an afternoon of reading Keycloak logs.
+
+## Password logins can break while silent sign-in works
+
+Our silent sign-in worked, but users on machines outside the domain couldn't log in with their directory password on the Keycloak form. Keycloak's LDAP provider was set to check form passwords using Kerberos, through a Kerberos service the server couldn't reach. Turning off **Use Kerberos for password authentication** made Keycloak check form passwords with a plain LDAP bind, and silent sign-in kept working because it only needs the keytab.
+
+The lesson: silent sign-in and password sign-in are two separate paths through Keycloak. Test both, on a domain machine and on a machine outside the domain, after every directory change.
+
+## The OpenID Connect side: keep tokens on the server
+
+The application uses the standard authorization-code flow as a confidential client:
+
+- Keycloak redirects back with a code. The application's server exchanges it for tokens using a client secret.
+- The tokens stay on the server. The browser only gets an HttpOnly session cookie.
+- The front end and the API are served from one origin through a reverse proxy, so the cookie is first-party and there is no cross-origin setup to get right.
+
+Behind a proxy that ends TLS, the application has to know its public address, or it builds the callback URL and the cookie for the wrong host and protocol. Pass the original host and protocol through, and set the application's external base URL explicitly rather than letting it guess.
+
+```nginx title="Reverse proxy headers · illustrative"
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host              $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+}
+```
+
+## A second application is a second client, not a custom token
+
+The platform has a second web product, and the team proposed a custom signed token to carry the login from one product to the other. I recommended registering the second product as its own OpenID Connect client in the same Keycloak realm instead. Single sign-on across the two comes for free from the Keycloak session, and there is no custom cryptography to write, review or justify to an auditor.
+
+If you find yourself designing a token to pass a login between two apps that share an identity provider, check whether a second client already solves it.
+
+## Re-authentication for electronic signatures
+
+Regulated software often needs a user to prove who they are again at the moment they sign a record. That sits awkwardly with silent sign-in, where the user may never type a password at all. We handled it with a dedicated client in the realm used only for re-authentication at signing time, separate from the normal login.
+
+The standard OpenID Connect tools for this are worth knowing whatever your setup: a request with `prompt=login` (or `max_age=0`) asks the provider to authenticate the user again, and the `auth_time` claim in the returned ID token lets the application check that it really happened just now.
+
+## A checklist for directory administrators
+
+If I did this again, I would write this page before onboarding the first user, and hand it to whoever runs the customer's directory:
+
+- The exact host name users will use for the login page, and an `HTTP/` principal for it on one service account, with no duplicates.
+- A fresh keytab whenever that host name changes.
+- The login host in the browsers' trusted intranet zone, pushed by group policy.
+- Each user's principal name matching their account name, and an email address filled in.
+- The full distinguished name of the LDAP service account and of the unit that holds users, tested with `ldapsearch` first.
+- A test on a domain machine (silent) and on a machine outside the domain (password form) after every change.
+
+None of this is hard. It is just easy to get one item wrong, and Kerberos won't tell you which one.
