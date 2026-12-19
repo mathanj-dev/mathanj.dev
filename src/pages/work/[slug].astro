@@ -103,8 +103,8 @@ const DiagramBand = getDiagram(data.diagram);
 <style>
   .case__head {
     display: grid;
-    gap: var(--space-3);
-    padding-block: var(--space-8);
+    gap: var(--space-4);
+    padding-block: var(--space-16) var(--space-12);
   }
 
   .crumb ol {
@@ -122,6 +122,7 @@ const DiagramBand = getDiagram(data.diagram);
   }
 
   .crumb a {
+    color: var(--color-accent-text);
     text-decoration: none;
   }
 
@@ -142,27 +143,27 @@ const DiagramBand = getDiagram(data.diagram);
     font-size: var(--text-title);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-title);
-    max-width: 20ch;
+    max-width: 16ch;
   }
 
   .dek {
-    max-width: 60ch;
-    margin-bottom: var(--space-4);
+    max-width: 46ch;
+    margin-bottom: var(--space-6);
     color: var(--color-muted);
-    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    font-size: var(--text-lede);
+    line-height: 1.45;
   }
 
   .band {
     background: var(--color-panel);
-    border-block: 1px solid var(--color-line);
-    padding-block: var(--space-6);
+    padding-block: var(--space-12) var(--space-6);
   }
 
   .case__body {
     display: grid;
     grid-template-columns: 200px minmax(0, var(--width-prose));
-    gap: 0 var(--space-12);
-    padding-block: var(--space-12);
+    gap: 0 var(--space-16);
+    padding-block: var(--space-16);
   }
 
   @media (max-width: 900px) {

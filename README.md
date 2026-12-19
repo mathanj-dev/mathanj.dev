@@ -48,7 +48,7 @@ src/
   components/
     diagram/            Diagram frame and the Box and Arrow primitives
     layout/             SiteHeader, SiteFooter, PagePlaceholder (temporary)
-    media/              Portrait (blueprint frame, colour on hover)
+    media/              Portrait (rounded or round, no frame)
     nav/                PrevNext
     prose/              Prose, Toc, Decision, ContentSlot
     ui/                 Button, ThemeToggle, ExternalLink, EmailLink

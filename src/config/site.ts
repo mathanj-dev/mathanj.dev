@@ -9,6 +9,8 @@ export const site = {
   /** One line under the author name at the end of every post. */
   bio: "Backend and platform engineer, tech lead on regulated life-sciences software.",
   location: "Coimbatore, India",
+  /** Shown beside the location in the home page byline. */
+  availability: "open to remote and relocation",
   locale: "en",
   /**
    * Until launch, every page asks search engines not to index it, so preview

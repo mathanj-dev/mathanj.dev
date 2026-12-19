@@ -1,8 +1,8 @@
 ---
 /**
  * The site's one button style. Renders a link when given an href, otherwise
- * a <button>. Primary is ink on paper, outline is a 1.5px ink border, quiet
- * is text only. Every variant keeps a 44px tap target.
+ * a <button>. All are pills: primary is ink on paper and turns accent on
+ * hover, outline is a hairline border, quiet is text only. Every variant keeps a 44px tap target.
  */
 type Variant = "primary" | "outline" | "quiet";
 
@@ -57,9 +57,9 @@ const shared = {
     justify-content: center;
     gap: var(--space-2);
     min-height: var(--tap-target);
-    padding-inline: var(--space-4);
-    border: 1.5px solid transparent;
-    border-radius: var(--radius-control);
+    padding-inline: var(--space-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
     font-weight: 500;
     font-size: var(--text-ui);
     line-height: 1;
@@ -78,19 +78,19 @@ const shared = {
   }
 
   .btn--primary:hover {
-    background: var(--color-accent-text);
-    color: var(--color-bg);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
   .btn--outline {
     background: transparent;
-    border-color: var(--color-ink);
+    border-color: var(--color-line);
     color: var(--color-ink);
   }
 
   .btn--outline:hover {
-    border-color: var(--color-accent-text);
-    color: var(--color-accent-text);
+    border-color: var(--color-ink);
+    color: var(--color-ink);
   }
 
   .btn--quiet {

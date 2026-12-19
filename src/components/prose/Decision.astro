@@ -1,7 +1,7 @@
 ---
 /**
- * A callout for one key trade-off, with an orange rule on a panel. Use at
- * most one per section. `note` is the quieter kind for an aside.
+ * A callout for one key trade-off, set as a pull quote between hairlines
+ * with an accent label. Use at most one per section. `note` is the quieter kind for an aside.
  *
  * Usage in MDX: <Decision title="Keycloak over a hosted identity service">…</Decision>
  */
@@ -29,28 +29,32 @@ const label = kind === "decision" ? "Decision" : "Note";
 
 <style>
   .callout {
-    margin-block: 0 var(--space-6);
-    padding: var(--space-4);
-    border-left: 3px solid var(--color-accent);
-    border-radius: 0 var(--radius-card) var(--radius-card) 0;
-    background: var(--color-panel);
+    margin-block: var(--space-8);
+    padding-block: var(--space-6);
+    border-block: 1px solid var(--color-line);
     font-size: var(--text-ui);
   }
 
-  .callout--note {
-    border-left-color: var(--color-muted);
-  }
-
   .callout__title {
-    font-weight: 600;
-    margin-bottom: var(--space-1);
+    margin-bottom: var(--space-3);
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
   .callout__kind {
     display: block;
-    color: var(--color-muted);
+    margin-bottom: var(--space-2);
+    color: var(--color-accent-text);
     font-size: var(--text-meta);
     font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .callout--note .callout__kind {
+    color: var(--color-muted);
   }
 
   .callout__body :global(p:last-child) {

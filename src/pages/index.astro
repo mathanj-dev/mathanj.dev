@@ -13,64 +13,59 @@ import { site } from "@/config/site";
   description={`${site.name}, ${site.headline}. Portfolio and engineering writing, coming soon.`}
 >
   <section class="hero container" aria-labelledby="hero-title">
-    <div class="hero__text">
-      <h1 id="hero-title">{site.name}</h1>
-      <p class="headline">{site.headline}</p>
-      <p class="status">
-        Case studies and engineering writing are on their way. This page is a
-        placeholder while the site is built.
-      </p>
+    <div class="byline">
+      <Portrait size={72} round priority />
+      <div>
+        <p class="byline__role">{site.headline}</p>
+        <p class="byline__place">
+          {site.location} · {site.availability}
+        </p>
+      </div>
     </div>
-    <div class="hero__portrait">
-      <Portrait size={240} priority />
-    </div>
+    <h1 id="hero-title">{site.name}</h1>
+    <p class="status">
+      Case studies and engineering writing are on their way. This page is a
+      placeholder while the site is built.
+    </p>
   </section>
 </BaseLayout>
 
 <style>
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
     gap: var(--space-8);
-    padding-block: var(--space-section) 0;
+    padding-block: var(--space-section);
   }
 
-  .hero__text {
-    display: grid;
+  .byline {
+    display: flex;
+    align-items: center;
     gap: var(--space-4);
+    font-size: var(--text-ui);
   }
 
-  /* Phones: the portrait goes above the name, smaller. */
-  @media (max-width: 720px) {
-    .hero {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-6);
-    }
+  .byline__role {
+    font-weight: 500;
+  }
 
-    .hero__portrait {
-      order: -1;
-      width: 160px;
-    }
+  .byline__place {
+    color: var(--color-muted);
   }
 
   h1 {
     font-size: var(--text-display);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-display);
-    max-width: 18ch;
-  }
-
-  .headline {
-    font-size: var(--text-section);
-    letter-spacing: var(--tracking-section);
-    font-weight: 500;
+    font-weight: 600;
+    max-width: 14ch;
   }
 
   .status {
-    max-width: 60ch;
-    color: var(--color-muted);
-    font-size: var(--text-prose);
+    max-width: 52ch;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-line);
+    font-size: var(--text-lede);
     line-height: var(--leading-prose);
+    color: var(--color-muted);
   }
 </style>

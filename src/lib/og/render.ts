@@ -1,6 +1,6 @@
 /**
- * Draws a 1200×630 share image in the site's light "Systems blueprint"
- * style: a faint grid, the site mark, a mono kicker, the title in Geist,
+ * Draws a 1200×630 share image in the site's light "Editorial" style:
+ * the round site mark, a mono kicker, the title in Geist,
  * the page's architecture diagram on a panel (or a subtitle when there is
  * none), and the author line.
  *
@@ -19,12 +19,12 @@ import { OG_HEIGHT, OG_WIDTH } from "./size";
 /** Light theme tokens (src/styles/tokens.css), as literal colours. */
 const color = {
   bg: "#ffffff",
-  ink: "#0d0f12",
-  muted: "#5a6069",
-  panel: "#eceef1",
-  line: "#dde0e4",
-  grid: "#f1f2f4",
-  accent: "#e5500a",
+  ink: "#0a0a0a",
+  muted: "#5c5f66",
+  panel: "#f4f4f5",
+  line: "#e4e4e7",
+  accent: "#2f4fe0",
+  onAccent: "#ffffff",
 } as const;
 
 const fontDir = join(process.cwd(), "src", "lib", "og", "fonts");
@@ -116,7 +116,7 @@ export function composeSvg(
     const bottom = OG_HEIGHT - 96;
     const inset = 20;
     body = `
-      <rect x="${PAD}" y="${top}" width="${INNER}" height="${bottom - top}" rx="10" fill="${color.panel}" stroke="${color.line}"/>
+      <rect x="${PAD}" y="${top}" width="${INNER}" height="${bottom - top}" rx="16" fill="${color.panel}"/>
       <svg x="${PAD + inset}" y="${top + inset}" width="${INNER - 2 * inset}" height="${bottom - top - 2 * inset}" viewBox="${diagram.viewBox}" preserveAspectRatio="xMidYMid meet">${diagram.inner}</svg>`;
   } else {
     body = subLines
@@ -133,22 +133,19 @@ export function composeSvg(
     body += `
       <clipPath id="portrait"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
       <image href="${portraitUri}" x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" clip-path="url(#portrait)" preserveAspectRatio="xMidYMid slice"/>
-      <circle cx="${cx}" cy="${cy}" r="${r + 10}" fill="none" stroke="${color.line}"/>
-      <path d="M${cx - r - 10} ${cy}h-18M${cx + r + 10} ${cy}h18M${cx} ${cy - r - 10}v-18M${cx} ${cy + r + 10}v18" stroke="${color.accent}" stroke-width="2"/>`;
+`;
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}" viewBox="0 0 ${OG_WIDTH} ${OG_HEIGHT}">
   <defs>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M40 0H0V40" fill="none" stroke="${color.grid}" stroke-width="1"/>
-    </pattern>
     <style>
       .mono { font-family: "Geist Mono"; font-size: 22px; fill: ${color.muted}; }
-      .title { font-family: "Geist"; font-weight: 600; fill: ${color.ink}; letter-spacing: -0.02em; }
+      .title { font-family: "Geist"; font-weight: 600; fill: ${color.ink}; letter-spacing: -0.035em; }
       .sub { font-family: "Geist"; font-size: 32px; fill: ${color.muted}; }
       .name { font-family: "Geist"; font-weight: 600; font-size: 24px; fill: ${color.ink}; }
-      .dg-box rect { fill: ${color.bg}; stroke: ${color.ink}; stroke-width: 1.2; }
-      .dg-box--accent rect { stroke: ${color.accent}; stroke-width: 2.2; }
+      .dg-box rect { fill: ${color.bg}; stroke: ${color.line}; stroke-width: 1; }
+      .dg-box--accent rect { fill: ${color.accent}; stroke: ${color.accent}; }
+      .dg-box--accent .dg-label, .dg-box--accent .dg-sub { fill: ${color.onAccent}; }
       .dg-arrow path { fill: none; stroke: ${color.muted}; stroke-width: 1.3; }
       .dg-arrow polygon { fill: ${color.muted}; }
       .dg-arrow--accent path { stroke: ${color.accent}; stroke-width: 1.8; }
@@ -158,8 +155,7 @@ export function composeSvg(
     </style>
   </defs>
   <rect width="100%" height="100%" fill="${color.bg}"/>
-  <rect width="100%" height="100%" fill="url(#grid)"/>
-  <rect x="${PAD}" y="${PAD - 6}" width="14" height="14" fill="${color.accent}"/>
+  <circle cx="${PAD + 7}" cy="${PAD + 1}" r="7" fill="${color.accent}"/>
   <text x="${PAD + 26}" y="${PAD + 7}" class="mono">${esc(site.shortName)}</text>
   <text x="${OG_WIDTH - PAD}" y="${PAD + 7}" class="mono" text-anchor="end">${esc(kicker)}</text>
   ${titleSvg}

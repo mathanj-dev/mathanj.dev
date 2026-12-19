@@ -116,7 +116,7 @@ test.describe("theme", () => {
     page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   // Polled, because the theme change cross-fades over 200ms.
   const light = "rgb(255, 255, 255)";
-  const dark = "rgb(17, 19, 22)";
+  const dark = "rgb(11, 11, 12)";
 
   test("follows the OS by default", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
