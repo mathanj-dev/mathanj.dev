@@ -17,11 +17,11 @@ draft: false
 
 Single sign-on for a regulated life-sciences SaaS platform, with Keycloak as the identity provider. Users on the corporate Active Directory domain are signed in silently with Kerberos, directory users on other machines sign in on Keycloak's login page, and users without a directory account keep their application login. Keycloak decides who you are; the application decides what you can do.
 
-The platform has two web products, a main application and a separate data platform, each running on its own cloud server. Both are registered with the same Keycloak realm, so signing in to one signs you in to the other. The people signing in are our customers' employees, and SSO is live in production on both products.
+The platform has two web products, a main application and a separate data platform, each running on its own cloud server. Both are registered with the same Keycloak realm, so signing in to one signs you in to the other. SSO is built and running on both products. The platform is still in development, and a development partner is using and testing it ahead of the first customers.
 
 ## Problem
 
-Before SSO, people signed in to the platform with a separate username and password that lived only in the application. Customers already manage their staff in Active Directory, so every new starter, leaver or password change had to be handled twice, and users had one more password to remember.
+Before SSO, people signed in to the platform with a separate username and password that lived only in the application. The companies the platform is built for already manage their staff in Active Directory, so every new starter, leaver or password change had to be handled twice, and users had one more password to remember.
 
 In a regulated environment that matters more than usual. Who can sign in, how they prove it and when access is removed are all things an auditor looks at, so a second, separately managed set of accounts is a risk as well as a nuisance.
 
@@ -53,7 +53,7 @@ The alternative was to keep the framework's own password login as the only way i
 
 ## My responsibilities
 
-I designed and built this myself, from the proof of concept to production:
+I designed and built this myself, from the proof of concept to the finished integration:
 
 - Designed the architecture and chose Keycloak and OpenID Connect.
 - Built the proof of concept first, to prove the framework's SSO component and its dependency worked before the full build.
@@ -88,7 +88,7 @@ New-ADUser -Name "Jane Example" -SamAccountName "jexample" `
 
 ## Outcome
 
-SSO is live in production on both products. Customers' employees on domain machines open the application and are signed in without typing anything, other directory users sign in on one login page with their directory password, and users without a directory account still have their application login. Access is granted only to accounts the platform has set up, so the customer's directory controls identity while the platform keeps control of permissions, and one login carries across both products.
+SSO works on both products. Users on domain machines open the application and are signed in without typing anything, other directory users sign in on one login page with their directory password, and users without a directory account still have their application login. Access is granted only to accounts the platform has set up, so the company's own directory controls identity while the platform keeps control of permissions, and one login carries across both products.
 
 ## What I'd do differently
 
