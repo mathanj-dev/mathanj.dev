@@ -4,7 +4,7 @@ description: Practical notes on building a 21 CFR Part 11-style audit trail on M
 date: 2026-12-19
 tags: [Moqui, PostgreSQL, 21 CFR Part 11, GMP, Audit trail]
 related: gmp-audit-trail
-draft: true
+draft: false
 ---
 
 This year I worked on the audit trail for regulated records on a life-sciences platform that is still in development: controlled documents, deviations, CAPA and training records. Every change to one of those records has to show who made it, what changed, when, and why.
@@ -90,7 +90,7 @@ Because the reason travels with the save and is written in the same transaction,
 
 Moqui writes audit entries on create and update. A delete through the entity facade removes the row and leaves no entry in `EntityAuditLog`. For Part 11 that is a real gap, because a deleted record has to be accounted for too.
 
-The simplest answer is not to delete regulated records at all. A record that is no longer valid is retired or cancelled through a status change, and the status field is audited like any other, with a reason. The record and its whole history stay readable.
+Our answer was not to delete regulated records at all. A record that is no longer valid is retired or cancelled through a status change, and the status field is audited like any other, with a reason. The record and its whole history stay readable.
 
 ### Coverage is opt-in, field by field
 
@@ -112,7 +112,7 @@ On PostgreSQL, Moqui's `date-time` type maps to `TIMESTAMP` without a time zone.
 
 ## Making the table append-only in the database too
 
-`create-only` stops the application from changing audit entries. It doesn't stop the database. Moqui usually connects as the owner of its tables, so revoking privileges from that role doesn't hold up well. A trigger does:
+`create-only` stops the application from changing audit entries. It doesn't stop the database. Moqui usually connects as the owner of its tables, so revoking privileges from that role doesn't hold up well. We added a trigger instead:
 
 ```sql title="Refuse updates, deletes and truncates · illustrative"
 CREATE FUNCTION refuse_audit_change() RETURNS trigger AS $$
