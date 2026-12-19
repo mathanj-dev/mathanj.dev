@@ -1,4 +1,4 @@
-import { defineCollection } from "astro:content";
+import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
@@ -37,4 +37,27 @@ const work = defineCollection({
   }),
 });
 
-export const collections = { work };
+/**
+ * Blog posts. One MDX file per post in src/content/posts/; the file name is
+ * the URL slug (/writing/<slug>).
+ */
+const posts = defineCollection({
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/posts" }),
+  schema: z.object({
+    title: z.string().min(1),
+    /** Meta description, also the RSS summary: 50–160 characters. */
+    description: z.string().min(50).max(160),
+    /** Publication date, YYYY-MM-DD. */
+    date: z.coerce.date(),
+    /** Set when a post is revised in a way readers should know about. */
+    updated: z.coerce.date().optional(),
+    /** Topic labels as shown, e.g. "PostgreSQL". Each gets a tag page. */
+    tags: z.array(z.string().min(1)).min(1).max(5),
+    /** A case study the post relates to, linked at the end of the post. */
+    related: reference("work").optional(),
+    /** Drafts are built in previews only, never in production. */
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { work, posts };

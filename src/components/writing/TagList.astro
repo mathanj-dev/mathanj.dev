@@ -1,0 +1,36 @@
+---
+/**
+ * A row of tag pills, as a list so screen readers announce the count.
+ */
+import Tag from "@/components/ui/Tag.astro";
+import { tagHref } from "@/lib/posts";
+
+interface Props {
+  tags: readonly string[];
+  /** Accessible name of the list. */
+  label?: string;
+  /** Link each tag to its page. */
+  linked?: boolean;
+}
+
+const { tags, label = "Tags", linked = true } = Astro.props;
+---
+
+<ul class="tags" aria-label={label}>
+  {tags.map((tag) => (
+    <li>
+      <Tag label={tag} href={linked ? tagHref(tag) : undefined} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

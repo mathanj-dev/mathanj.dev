@@ -1,0 +1,35 @@
+---
+/**
+ * "12 Jan 2027 · 9 min read", in mono, with machine-readable dates.
+ */
+import { formatDate, isoDate } from "@/lib/posts";
+
+interface Props {
+  date: Date;
+  updated?: Date | undefined;
+  minutes: number;
+  class?: string;
+}
+
+const { date, updated, minutes, class: className } = Astro.props;
+---
+
+<p class:list={["post-meta", className]}>
+  <time datetime={isoDate(date)}>{formatDate(date)}</time>
+  {updated && (
+    <>
+      {" · "}Updated{" "}
+      <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+    </>
+  )}
+  {" · "}
+  {minutes} min read
+</p>
+
+<style>
+  .post-meta {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+  }
+</style>

@@ -46,6 +46,12 @@ const fullTitle = title ? `${title} · ${site.name}` : site.name;
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} · Writing`}
+      href="/rss.xml"
+    />
+    <link
       rel="preload"
       href={geistUrl}
       as="font"

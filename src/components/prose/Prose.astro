@@ -1,8 +1,10 @@
 ---
 /**
  * Reading column for rendered Markdown and MDX: 680px, 17px text, and the
- * element styles that Markdown output needs.
+ * element styles that Markdown output needs, including framed code blocks
+ * with a Copy button.
  */
+import "@/styles/code.css";
 interface Props {
   class?: string;
 }
@@ -13,6 +15,12 @@ const { class: className } = Astro.props;
 <div class:list={["prose", className]}>
   <slot />
 </div>
+
+<script>
+  import { initCopyCode } from "@/scripts/copy-code";
+
+  initCopyCode();
+</script>
 
 <style>
   .prose {
@@ -53,7 +61,16 @@ const { class: className } = Astro.props;
     margin-top: var(--space-1);
   }
 
-  .prose :global(code) {
-    font-size: 0.9em;
+  .prose :global(blockquote) {
+    margin: 0 0 var(--space-4);
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--color-line);
+    color: var(--color-muted);
+  }
+
+  .prose :global(hr) {
+    margin: var(--space-8) 0;
+    border: 0;
+    border-top: 1px solid var(--color-line);
   }
 </style>

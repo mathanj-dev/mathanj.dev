@@ -6,6 +6,10 @@ export const site = {
   name: "Mathankumar Jayachandran",
   shortName: "mathanj.dev",
   headline: "Backend & Platform Engineer · Tech Lead",
+  /** One line under the author name at the end of every post. */
+  bio: "Backend and platform engineer, tech lead on regulated life-sciences software.",
+  /** Shown in the author box until there is a photo. */
+  initials: "MJ",
   location: "Coimbatore, India",
   locale: "en",
   /**

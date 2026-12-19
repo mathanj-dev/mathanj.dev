@@ -1,8 +1,7 @@
 ---
 /**
  * Site footer: name and location, then profile and contact links. A profile
- * that is not set in config/site.ts is left out. RSS joins the list when the
- * writing milestone adds the feed.
+ * that is not set in config/site.ts is left out.
  */
 import EmailLink from "@/components/ui/EmailLink.astro";
 import ExternalLink from "@/components/ui/ExternalLink.astro";
@@ -30,6 +29,9 @@ import { profiles, site } from "@/config/site";
         </li>
         <li>
           <EmailLink label="Email" />
+        </li>
+        <li>
+          <a href="/rss.xml">RSS</a>
         </li>
       </ul>
     </nav>
