@@ -9,59 +9,66 @@ stack: [Jenkins, Docker, AWS EC2, nginx, Git]
 order: 4
 featured: true
 diagram: platform-delivery
-draft: true
+draft: false
 ---
 
 ## Overview
 
 Two pieces of delivery work on a life-sciences SaaS platform: a Jenkins CI/CD rollout for building and deploying Docker images to AWS EC2, and a migration of the platform to a new domain behind nginx with TLS.
 
-<ContentSlot label="Overview">
-  Two or three more sentences in your words: how many applications or
-  environments, and who uses the pipeline.
-</ContentSlot>
+The platform is still in development, and a development partner uses and tests it. That makes delivery part of the daily work: the team ships changes often, and the partner's environment has to stay reachable and predictable while it does.
 
 ## Problem
 
-<ContentSlot label="Problem">
-  How builds and deployments worked before the rollout, and why the domain had
-  to move.
-</ContentSlot>
+Before the rollout, builds and deployments were manual. An engineer built the application, copied it to the server and restarted it by hand. Each deployment depended on who did it and what was on their machine, and nobody could say for certain which commit was running in which environment.
+
+Separately, the platform had to move to a new domain. Every application address, certificate and link had to change without breaking access for the people already using it.
 
 ## Architecture
 
-<ContentSlot label="Architecture">
-  The pipeline stages, where images are stored, how environments are promoted,
-  and how nginx and certificates are set up. The diagram is redrawn from your
-  answer.
-</ContentSlot>
+The rule is: **what runs on a server is an image that Jenkins built from a commit, never something built by hand.**
+
+1. A push to Git triggers a Jenkins pipeline.
+2. Jenkins checks out the commit, builds the application and runs its tests. A failing step stops the pipeline.
+3. Jenkins packages the build into a Docker image, tagged so it can be traced back to its commit and build, and pushes it to a private image registry.
+4. The deploy stage connects to the AWS EC2 host, pulls the new image and restarts the application's containers with it.
+5. nginx runs in front of the containers as a reverse proxy. It terminates TLS for the platform's domain and routes each address to the right application.
+
+For the domain migration, nginx carries both domains during the switch: the new domain serves the platform with its own certificates, and the old addresses redirect permanently to the new ones.
+
+<Decision title="Why nginx in front of the containers">
+
+Putting nginx in front keeps certificates, redirects and routing in one place, outside the application. The application containers only speak plain HTTP on a private port and don't need to know which domain they're served on.
+
+That made the domain migration a proxy change rather than an application change: new server blocks and certificates in nginx, redirects from the old addresses, and no rebuild of the application for the new name.
+
+</Decision>
 
 ## My responsibilities
 
-<ContentSlot label="My responsibilities">
-  What you designed, built or decided yourself, and what others owned.
-</ContentSlot>
+- Set up the Jenkins pipelines that build, test, package and deploy the platform.
+- Wrote the Dockerfiles and the container setup on the EC2 hosts.
+- Configured nginx as the reverse proxy, including TLS and routing.
+- Planned and carried out the move to the new domain, including certificates and redirects.
 
 ## Challenges
 
-<ContentSlot label="Challenges">
-  For example: migrating without downtime, redirects and certificates for the
-  old domain, or secrets in the pipeline.
-</ContentSlot>
+- **Secrets.** Database passwords and keys were needed at build and deploy time, but couldn't live in Git or in the image.
+- **Knowing what's running.** With manual deployments, there was no reliable link between a running server and a commit.
+- **Moving the domain without breaking access.** Bookmarks, saved links and integrations pointed at the old addresses, and the switch couldn't take the platform away from the people testing it.
+- **Certificates.** Every address needed a valid certificate, on the new domain and during the overlap with the old one.
 
 ## Solutions
 
-<ContentSlot label="Solutions">How each challenge was solved.</ContentSlot>
+- **Secrets outside the code.** Credentials live in Jenkins' credential store and in environment files on the servers, and are passed to containers at runtime. They never enter Git or the image.
+- **Traceable images.** Each image is tagged with its build, so the running version on any server can be traced back to the exact commit.
+- **Redirects, not a cutover.** The new domain went live alongside the old one, and the old addresses answer with permanent redirects, so existing links keep working.
+- **Certificates handled at the proxy.** Certificates for every address are managed in one place, in nginx, with renewal set up so they don't expire unnoticed.
 
 ## Outcome
 
-<ContentSlot label="Outcome">
-  A real result, even approximate: deployment frequency or time, manual steps
-  removed. No number appears until you give one.
-</ContentSlot>
+Building and deploying the platform became a pipeline run instead of a manual procedure, and the running version of each environment can be traced to a commit. The platform moved to its new domain, with the old addresses redirecting to it.
 
 ## What I'd do differently
 
-<ContentSlot label="What I'd do differently">
-  One or two honest lessons.
-</ContentSlot>
+**Add a health check and a one-step rollback from the start.** The pipeline knows how to deploy a new image, but going back to the previous one was still a manual step. Since the previous image is already in the registry, a health check after each deployment and a rollback job that redeploys the last good tag would have been cheap to build early.
