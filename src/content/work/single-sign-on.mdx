@@ -17,7 +17,7 @@ draft: false
 
 Single sign-on for a regulated life-sciences SaaS platform, with Keycloak as the identity provider. Users on the corporate Active Directory domain are signed in silently with Kerberos, directory users on other machines sign in on Keycloak's login page, and users without a directory account keep their application login. Keycloak decides who you are; the application decides what you can do.
 
-The platform has two web products, a main application and a separate data platform, each running on its own cloud server. Both are registered with the same Keycloak realm, so signing in to one signs you in to the other. SSO is built and running on both products. The platform is still in development, and a development partner is using and testing it ahead of the first customers.
+The platform has two web products, a main application and a separate data platform, each running on its own cloud server. Both are registered with the same Keycloak realm, so signing in to one signs you in to the other. The platform is still in development. SSO runs on both products on our own servers, set up against our own Active Directory, and is designed so each customer's existing Active Directory can be connected the same way.
 
 ## Problem
 
@@ -88,7 +88,7 @@ New-ADUser -Name "Jane Example" -SamAccountName "jexample" `
 
 ## Outcome
 
-SSO works on both products. Users on domain machines open the application and are signed in without typing anything, other directory users sign in on one login page with their directory password, and users without a directory account still have their application login. Access is granted only to accounts the platform has set up, so the company's own directory controls identity while the platform keeps control of permissions, and one login carries across both products.
+SSO works on both products in our own environment, against our own Active Directory, and is ready to be connected to a customer's existing directory. Users on domain machines open the application and are signed in without typing anything, other directory users sign in on one login page with their directory password, and users without a directory account still have their application login. Access is granted only to accounts the platform has set up, so the company's own directory controls identity while the platform keeps control of permissions, and one login carries across both products.
 
 ## What I'd do differently
 
