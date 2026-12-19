@@ -1,0 +1,45 @@
+---
+/**
+ * A topic pill. With href it links to the tag's page (filtering works
+ * without JavaScript); without, it is a plain label.
+ */
+interface Props {
+  label: string;
+  href?: string | undefined;
+}
+
+const { label, href } = Astro.props;
+---
+
+{href ? (
+  <a class="tag" href={href}>
+    {label}
+  </a>
+) : (
+  <span class="tag">{label}</span>
+)}
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-meta);
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color var(--duration-fast);
+  }
+
+  a.tag:hover {
+    border-color: var(--color-accent);
+  }
+
+  a.tag[aria-current] {
+    border-color: var(--color-ink);
+    font-weight: 500;
+  }
+</style>

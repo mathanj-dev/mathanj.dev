@@ -5,7 +5,8 @@
       "startServerReadyPattern": "localhost:4322",
       "url": [
         "http://localhost:4322/",
-        "http://localhost:4322/work/single-sign-on"
+        "http://localhost:4322/work/single-sign-on",
+        "http://localhost:4322/writing/post-template-sample"
       ],
       "numberOfRuns": 3,
       "settings": {

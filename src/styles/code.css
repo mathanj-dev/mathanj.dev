@@ -1,0 +1,80 @@
+/*
+ * Code blocks, framed by lib/code-frame.ts and coloured by lib/code-theme.ts.
+ *
+ * Shiki writes each token's colour as --shiki-light and --shiki-dark;
+ * light-dark() picks one from the page's color-scheme, which the theme
+ * toggle controls, so code follows the theme with no script.
+ */
+.code {
+  position: relative;
+  margin: 0 0 var(--space-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-code-bg);
+  overflow: hidden;
+}
+
+.code__label {
+  min-height: 2.5rem;
+  padding: var(--space-2) 6rem var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.code__copy {
+  position: absolute;
+  top: 0.3125rem;
+  right: var(--space-2);
+  min-width: var(--tap-target);
+  min-height: 1.875rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  cursor: pointer;
+}
+
+.code__copy:hover {
+  border-color: var(--color-accent);
+}
+
+/* The extra hit area keeps the button at 44px tall for touch. */
+.code__copy::after {
+  content: "";
+  position: absolute;
+  inset: -0.4375rem 0;
+}
+
+.code pre {
+  margin: 0;
+  padding: var(--space-4);
+  background: transparent !important;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.code pre:focus-visible {
+  outline-offset: -2px;
+}
+
+.astro-code,
+.astro-code span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+}
+
+/* Inline code inside prose. */
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-code-bg);
+  font-size: 0.875em;
+}

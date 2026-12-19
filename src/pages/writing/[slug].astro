@@ -1,0 +1,114 @@
+---
+/**
+ * Blog post page, from the Phase 2 spec: a 680px column with tags, title,
+ * date and reading time; the body with framed code blocks; then the author
+ * box, the related case study if there is one, and links to the next and
+ * previous posts.
+ *
+ * Drafts are built in previews only. In production a draft is never built,
+ * and a ContentSlot left in a post fails the build.
+ */
+import type { GetStaticPaths } from "astro";
+import { getEntry, render } from "astro:content";
+import PrevNext from "@/components/nav/PrevNext.astro";
+import ContentSlot from "@/components/prose/ContentSlot.astro";
+import Decision from "@/components/prose/Decision.astro";
+import Prose from "@/components/prose/Prose.astro";
+import AuthorBox from "@/components/writing/AuthorBox.astro";
+import PostMeta from "@/components/writing/PostMeta.astro";
+import RelatedLink from "@/components/writing/RelatedLink.astro";
+import TagList from "@/components/writing/TagList.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { includeDrafts } from "@/lib/build-env";
+import {
+  getPosts,
+  postHref,
+  readingMinutes,
+  type PostEntry,
+} from "@/lib/posts";
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  const link = (entry: PostEntry | undefined) =>
+    entry && { href: postHref(entry), title: entry.data.title };
+  // Newest first: the previous post is the older one.
+  return posts.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: link(posts[i + 1]), next: link(posts[i - 1]) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, prev, next } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const related = data.related ? await getEntry(data.related) : undefined;
+if (data.related && !related) {
+  throw new Error(
+    `Post "${entry.id}" names related case study "${data.related.id}", which does not exist.`,
+  );
+}
+// Production drops draft case studies, so a post must not link to one.
+if (related?.data.draft && !includeDrafts) {
+  throw new Error(
+    `Post "${entry.id}" links to draft case study "${related.id}": publish the case study first, or remove "related".`,
+  );
+}
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <article class="container post" aria-labelledby="post-title">
+    <header class="post__head">
+      {data.draft && (
+        <p class="draft-note">
+          Draft: visible in previews only, never on the live site.
+        </p>
+      )}
+      <TagList tags={data.tags} />
+      <h1 id="post-title">{data.title}</h1>
+      <PostMeta
+        date={data.date}
+        updated={data.updated}
+        minutes={readingMinutes(entry.body)}
+      />
+    </header>
+
+    <Prose>
+      <Content components={{ ContentSlot, Decision }} />
+    </Prose>
+
+    <footer class="post__foot">
+      <AuthorBox />
+      {related && <RelatedLink entry={related} />}
+      <PrevNext prev={prev} next={next} label="More posts" />
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .post {
+    max-width: calc(var(--width-prose) + 2 * var(--gutter));
+    padding-block: var(--space-12) 0;
+  }
+
+  .post__head {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+  }
+
+  .draft-note {
+    width: fit-content;
+    padding: var(--space-1) var(--space-3);
+    border: 1px dashed var(--color-muted);
+    border-radius: var(--radius-control);
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+  }
+
+  h1 {
+    font-size: var(--text-title);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-title);
+  }
+</style>

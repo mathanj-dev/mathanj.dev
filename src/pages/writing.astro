@@ -1,14 +1,78 @@
 ---
-import PagePlaceholder from "@/components/layout/PagePlaceholder.astro";
+/**
+ * Writing index: every post, newest first, grouped by year, with a row of
+ * topics that link to tag pages. Production shows an empty state until the
+ * first post is published.
+ */
+import PostList from "@/components/writing/PostList.astro";
+import TagList from "@/components/writing/TagList.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { collectTags, getPosts } from "@/lib/posts";
+
+const posts = await getPosts();
+const tags = collectTags(posts);
 ---
 
 <BaseLayout
   title="Writing"
-  description="Engineering writing by Mathankumar Jayachandran on backend and platform topics."
+  description="Engineering writing by Mathankumar Jayachandran on Java backends, Moqui, APIs, PostgreSQL, cloud and delivery."
 >
-  <PagePlaceholder
-    title="Writing"
-    summary="Engineering posts on Java backends, Moqui, APIs, PostgreSQL, cloud and delivery."
-  />
+  <section class="container writing" aria-labelledby="page-title">
+    <header class="head">
+      <h1 id="page-title">Writing</h1>
+      <p class="intro">
+        Notes from building backend and platform software: Java and Moqui, API
+        design, PostgreSQL, cloud and delivery.
+      </p>
+      <p class="feed">
+        <a href="/rss.xml">Subscribe with RSS</a>
+      </p>
+      {tags.length > 0 && (
+        <TagList tags={tags.map((t) => t.label)} label="Topics" />
+      )}
+    </header>
+    {posts.length > 0 ? (
+      <PostList posts={posts} byYear />
+    ) : (
+      <p class="note">The first posts are being written.</p>
+    )}
+  </section>
 </BaseLayout>
+
+<style>
+  .writing {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-section);
+  }
+
+  /* A reading-width column, left-aligned with the header. */
+  .writing > :global(*) {
+    max-width: 48rem;
+  }
+
+  .head {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  h1 {
+    font-size: var(--text-title);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-title);
+  }
+
+  .intro {
+    max-width: 60ch;
+    font-size: var(--text-prose);
+    line-height: var(--leading-prose);
+  }
+
+  .feed {
+    font-size: var(--text-meta);
+  }
+
+  .note {
+    color: var(--color-muted);
+  }
+</style>

@@ -1,0 +1,114 @@
+---
+/**
+ * A list of posts: title, date, reading time and tags. `byYear` groups the
+ * list under year headings, as on the Writing index; otherwise it is one
+ * flat list (tag pages, and the home page later).
+ */
+import PostMeta from "@/components/writing/PostMeta.astro";
+import TagList from "@/components/writing/TagList.astro";
+import {
+  groupByYear,
+  postHref,
+  readingMinutes,
+  type PostEntry,
+} from "@/lib/posts";
+
+interface Props {
+  posts: readonly PostEntry[];
+  byYear?: boolean;
+  /** Level of the year headings; post titles sit one below. */
+  headingLevel?: 2 | 3;
+}
+
+const { posts, byYear = false, headingLevel = 2 } = Astro.props;
+const groups = byYear ? groupByYear(posts) : [{ year: 0, posts: [...posts] }];
+const YearHeading = `h${headingLevel}` as const;
+const TitleHeading = byYear ? (headingLevel === 2 ? "h3" : "h4") : YearHeading;
+---
+
+<div class="post-list">
+  {groups.map((group) => (
+    <section aria-labelledby={byYear ? `year-${group.year}` : undefined}>
+      {byYear && (
+        <YearHeading id={`year-${group.year}`} class="year">
+          {group.year}
+        </YearHeading>
+      )}
+      <ul>
+        {group.posts.map((post) => (
+          <li class="item">
+            <TitleHeading class="title">
+              <a href={postHref(post)}>{post.data.title}</a>
+              {post.data.draft && <span class="draft">Draft</span>}
+            </TitleHeading>
+            <p class="summary">{post.data.description}</p>
+            <PostMeta
+              date={post.data.date}
+              minutes={readingMinutes(post.body)}
+            />
+            <TagList
+              tags={post.data.tags}
+              label={`Tags for ${post.data.title}`}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .post-list {
+    display: grid;
+    gap: var(--space-12);
+  }
+
+  .year {
+    margin-bottom: var(--space-2);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-ui);
+    font-weight: 500;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .title {
+    font-size: var(--text-card);
+  }
+
+  .title a {
+    text-decoration: none;
+  }
+
+  .title a:hover {
+    text-decoration: underline;
+  }
+
+  .summary {
+    max-width: 65ch;
+    color: var(--color-muted);
+  }
+
+  .draft {
+    margin-left: var(--space-2);
+    padding: 0 var(--space-2);
+    border: 1px dashed var(--color-muted);
+    border-radius: var(--radius-pill);
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+    font-weight: 400;
+    vertical-align: middle;
+  }
+</style>

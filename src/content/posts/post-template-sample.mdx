@@ -1,0 +1,93 @@
+---
+title: Post template sample
+description: A placeholder post that exercises the post layout, tags, code blocks and related links. It is a draft and never ships to production.
+date: 2026-12-19
+tags: [Template, Code blocks]
+related: single-sign-on
+draft: true
+---
+
+This draft exists so the post layout can be reviewed and tested before the first real post lands. It is built in previews and CI only. A production build leaves it out, and the placeholders below would fail that build if it were ever published.
+
+<ContentSlot label="Post body">
+  The post itself, written in Markdown or MDX.
+</ContentSlot>
+
+## Code blocks
+
+Each sample below is made up. They cover the languages the launch posts are likely to use, so the accessibility checks see every token colour in both themes.
+
+```java title="AuditEntry.java · illustrative"
+// A record is immutable: one entry per change.
+public record AuditEntry(String entity, String field, String oldValue,
+                         String newValue, String reason, Instant at) {
+    public static final int MAX_REASON = 500;
+}
+```
+
+```groovy title="services.groovy · illustrative"
+/* Groovy service with a default argument */
+def greet(String name = "world") {
+    return "Hello, ${name}"
+}
+assert greet() == 'Hello, world'
+```
+
+```sql
+-- Latest change per record
+SELECT DISTINCT ON (record_id) record_id, changed_at, 42 AS answer
+FROM audit_entry
+WHERE changed_at > now() - interval '7 days'
+ORDER BY record_id, changed_at DESC;
+```
+
+```xml title="MoquiConf.xml · illustrative"
+<!-- Illustrative only -->
+<default-property name="oidc_issuer" value="https://sso.example.dev/realms/demo"/>
+```
+
+```json title="realm-client.json · illustrative"
+{
+  "clientId": "demo-app",
+  "standardFlowEnabled": true,
+  "attributes": { "pkce.code.challenge.method": "S256" }
+}
+```
+
+```bash
+# Build and tag an image per commit
+docker build -t registry.example.dev/app:"$(git rev-parse --short HEAD)" .
+```
+
+```yaml
+# A pipeline step
+steps:
+  - name: test
+    run: ./gradlew test --no-daemon
+    timeout: 600
+```
+
+```ts
+// Inline code like `const x = 1` is styled too.
+export function readingMinutes(words: number): number {
+  return Math.max(1, Math.ceil(words / 220));
+}
+```
+
+```diff
+- old line removed
++ new line added
+```
+
+## Other elements
+
+<Decision title="Decision">
+  One key trade-off per section, in a callout like this.
+</Decision>
+
+> A quotation, set in the muted colour with a rule on the left.
+
+A list:
+
+- First point, with `inline code`.
+- Second point, with a [link to the case studies](/work).
