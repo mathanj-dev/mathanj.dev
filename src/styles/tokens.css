@@ -64,9 +64,13 @@
   --gutter: max(5vw, 16px);
   --tap-target: 44px;
 
-  /* Motion: hover lifts and theme cross-fade only */
+  /* Motion: hover states, theme cross-fade, portrait colour on hover and
+     diagram lines drawing in. All of it is zeroed or skipped under
+     prefers-reduced-motion. */
   --duration-fast: 150ms;
   --duration-base: 200ms;
+  --duration-slow: 400ms;
+  --duration-draw: 650ms;
 }
 
 :root[data-theme="light"] {
@@ -81,5 +85,7 @@
   :root {
     --duration-fast: 0ms;
     --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-draw: 0ms;
   }
 }

@@ -17,6 +17,10 @@
  * diagrams add a `summary`, shown as a text description under the figure.
  * `pending` marks a drawing Mathan has not confirmed yet; it shows a notice
  * in previews and fails a production build.
+ *
+ * Band and figure diagrams draw their connectors in once when they scroll
+ * into view (src/scripts/diagram-draw.ts), unless the visitor prefers
+ * reduced motion.
  */
 import { assertNotProduction } from "@/lib/build-env";
 
@@ -95,6 +99,12 @@ const hasTall =
     )}
   </figure>
 )}
+
+<script>
+  import { initDiagramDraw } from "@/scripts/diagram-draw";
+
+  initDiagramDraw();
+</script>
 
 <style>
   .diagram__canvas {
@@ -218,5 +228,49 @@ const hasTall =
     font-family: var(--font-sans);
     font-size: 12px;
     fill: var(--color-muted);
+  }
+
+  /*
+   * Draw-in. The script sets data-draw="waiting" (lines hidden) and then
+   * "drawing" once the diagram is in view. Each connector has
+   * pathLength="1", so a dash of length 1 offset by 1 hides it exactly;
+   * the offset animates to 0 in order (--i), then the arrowhead and label
+   * fade in. Boxes stay put. Without the script nothing is hidden.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .diagram[data-draw] :global(.dg-arrow path) {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    .diagram[data-draw] :global(.dg-arrow polygon),
+    .diagram[data-draw] :global(.dg-arrow text) {
+      opacity: 0;
+    }
+
+    .diagram[data-draw="drawing"] :global(.dg-arrow path) {
+      animation: dg-draw var(--duration-draw) ease-in-out forwards;
+      animation-delay: calc(var(--i, 0) * 110ms + 120ms);
+    }
+
+    .diagram[data-draw="drawing"] :global(.dg-arrow polygon),
+    .diagram[data-draw="drawing"] :global(.dg-arrow text) {
+      animation: dg-fade var(--duration-base) ease-out forwards;
+      animation-delay: calc(
+        var(--i, 0) * 110ms + 120ms + var(--duration-draw) * 0.8
+      );
+    }
+  }
+
+  @keyframes dg-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes dg-fade {
+    to {
+      opacity: 1;
+    }
   }
 </style>

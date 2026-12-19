@@ -28,11 +28,14 @@ site's content, which is © Mathankumar Jayachandran, all rights reserved:
   - writing, case studies and other text, including everything under
     src/content/ and the copy in src/pages/
   - diagrams under src/diagrams/
+  - the portrait photo, src/assets/portrait.jpg, and every image made from
+    it, including the share images under /og/
   - the resume and any images or documents under public/, except where a file
     states otherwise
 
 Fonts are third-party: Geist and Geist Mono are used under the SIL Open Font
-License 1.1 (see node_modules/@fontsource-variable/*/LICENSE).
+License 1.1 (see node_modules/@fontsource-variable/*/LICENSE, and
+src/lib/og/fonts/OFL.txt for the copies used to draw share images).
 
 You are welcome to learn from or reuse the code. Please don't republish the
 content as your own.

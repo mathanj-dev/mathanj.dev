@@ -130,3 +130,20 @@ main {
 main:focus {
   outline: none;
 }
+
+/*
+ * Page-to-page cross-fade, plain CSS: browsers with cross-document view
+ * transitions fade between pages of this site; others navigate as usual.
+ * The header keeps its own name so it stays still while the page fades.
+ * Off for visitors who prefer reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-base);
+}

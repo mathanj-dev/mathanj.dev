@@ -4,6 +4,7 @@
  * diagram, featured case studies, recent writing) in the remaining-pages
  * milestone.
  */
+import Portrait from "@/components/media/Portrait.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { site } from "@/config/site";
 ---
@@ -12,20 +13,45 @@ import { site } from "@/config/site";
   description={`${site.name}, ${site.headline}. Portfolio and engineering writing, coming soon.`}
 >
   <section class="hero container" aria-labelledby="hero-title">
-    <h1 id="hero-title">{site.name}</h1>
-    <p class="headline">{site.headline}</p>
-    <p class="status">
-      Case studies and engineering writing are on their way. This page is a
-      placeholder while the site is built.
-    </p>
+    <div class="hero__text">
+      <h1 id="hero-title">{site.name}</h1>
+      <p class="headline">{site.headline}</p>
+      <p class="status">
+        Case studies and engineering writing are on their way. This page is a
+        placeholder while the site is built.
+      </p>
+    </div>
+    <div class="hero__portrait">
+      <Portrait size={240} priority />
+    </div>
   </section>
 </BaseLayout>
 
 <style>
   .hero {
     display: grid;
-    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-8);
     padding-block: var(--space-section) 0;
+  }
+
+  .hero__text {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  /* Phones: the portrait goes above the name, smaller. */
+  @media (max-width: 720px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+
+    .hero__portrait {
+      order: -1;
+      width: 160px;
+    }
   }
 
   h1 {

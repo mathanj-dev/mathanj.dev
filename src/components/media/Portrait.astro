@@ -1,0 +1,92 @@
+---
+/**
+ * Mathan's portrait in a thin blueprint frame: a hairline border with
+ * accent corner ticks, like registration marks on a drawing. On devices
+ * that can hover, the photo sits in near-greyscale and warms to colour on
+ * hover; touch screens always show it in colour.
+ *
+ * Astro makes AVIF and WebP at 1x and 2x of `size` from the JPEG master
+ * (see scripts/prepare-portrait.ts for how the master was edited).
+ *
+ * `priority` is for the one above-the-fold use on a page (the home hero):
+ * it loads eagerly at high priority instead of lazily.
+ */
+import { Picture } from "astro:assets";
+import portrait from "@/assets/portrait.jpg";
+import { site } from "@/config/site";
+
+interface Props {
+  /** Rendered width and height in CSS pixels. */
+  size: number;
+  priority?: boolean;
+}
+
+const { size, priority = false } = Astro.props;
+---
+
+<div class="portrait" style={`--portrait-size: ${size}px`}>
+  <Picture
+    src={portrait}
+    alt={`Portrait of ${site.name}`}
+    widths={[size, size * 2]}
+    sizes={`${size}px`}
+    width={size}
+    height={size}
+    formats={["avif", "webp"]}
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : "auto"}
+    decoding="async"
+  />
+</div>
+
+<style>
+  .portrait {
+    --tick: 12px;
+    --tick-weight: 2px;
+    --tick-color: var(--color-accent);
+
+    position: relative;
+    width: min(100%, calc(var(--portrait-size) + 2 * var(--space-2) + 2px));
+    padding: var(--space-2);
+    border: 1px solid var(--color-line);
+  }
+
+  /* Four L-shaped corner ticks over the hairline, drawn with gradients. */
+  .portrait::before {
+    --g: linear-gradient(var(--tick-color), var(--tick-color));
+
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    background:
+      var(--g) top left / var(--tick) var(--tick-weight),
+      var(--g) top left / var(--tick-weight) var(--tick),
+      var(--g) top right / var(--tick) var(--tick-weight),
+      var(--g) top right / var(--tick-weight) var(--tick),
+      var(--g) bottom left / var(--tick) var(--tick-weight),
+      var(--g) bottom left / var(--tick-weight) var(--tick),
+      var(--g) bottom right / var(--tick) var(--tick-weight),
+      var(--g) bottom right / var(--tick-weight) var(--tick);
+    background-repeat: no-repeat;
+  }
+
+  .portrait :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: var(--color-panel);
+  }
+
+  @media (hover: hover) {
+    .portrait :global(img) {
+      filter: grayscale(0.7);
+      transition: filter var(--duration-slow) ease-out;
+    }
+
+    .portrait:hover :global(img) {
+      filter: none;
+    }
+  }
+</style>
