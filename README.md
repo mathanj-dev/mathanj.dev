@@ -43,9 +43,12 @@ src/
   content/work/         case studies, one MDX file per case study
   content/posts/        blog posts, one MDX file per post
   diagrams/             one SVG diagram component per case study, plus index.ts
+  assets/portrait.jpg   portrait master (see scripts/prepare-portrait.ts);
+                        Astro makes the AVIF/WebP sizes at build time
   components/
     diagram/            Diagram frame and the Box and Arrow primitives
     layout/             SiteHeader, SiteFooter, PagePlaceholder (temporary)
+    media/              Portrait (rounded or round, no frame)
     nav/                PrevNext
     prose/              Prose, Toc, Decision, ContentSlot
     ui/                 Button, ThemeToggle, ExternalLink, EmailLink
@@ -55,9 +58,12 @@ src/
                         link, header and footer
   lib/                  small helpers: paths, build mode, case study rules,
                         posts, code block theme and frame
-  pages/                one file per route, plus 404
+  lib/og/               share images: which pages get one, and the 1200×630
+                        drawing (resvg, bundled Geist TTFs under SIL OFL)
+  pages/                one file per route, plus 404; pages/og/ renders a
+                        share image per page at build time (/og/<path>.png)
   scripts/              browser scripts: theme toggle, email link, TOC,
-                        code copy button
+                        code copy button, diagram draw-in
   styles/
     tokens.css          design tokens: colour (light and dark), type, spacing
     code.css            code blocks: frame, copy button, token colours
@@ -66,6 +72,7 @@ src/
 public/
   _headers              response headers on Cloudflare
 scripts/check-production.ts  fails if a production build has draft content
+scripts/prepare-portrait.ts  crop and light grade for the portrait master
 tests/e2e/              Playwright specs; pages are discovered from dist/
 playwright.config.ts
 lighthouserc.json       Lighthouse CI budgets
@@ -147,6 +154,8 @@ request. Beyond type check, lint, format and build it runs:
 | Drafts         | the production build contains any draft page, link or feed item |
 | Code contrast  | any code token under 4.5:1, in either theme                     |
 | JS budget      | home page JavaScript over 100 KB gzipped                        |
+| Share images   | a page has no 1200×630 og:image of its own, or it does not load |
+| Media/motion   | portrait not AVIF/WebP; diagrams animate under reduced motion   |
 | Lighthouse     | mobile performance under 95, or a11y, practices, SEO under 100  |
 
 Lighthouse skips `is-crawlable` while the site is `noindex` before launch;
@@ -168,8 +177,19 @@ paint, so dark mode never flashes white. The toggle is hidden when JavaScript
 is off; everything else, including the phone menu (native Popover API), works
 without it.
 
+## Motion
+
+Motion is small and optional: diagram connectors draw in once when a diagram
+scrolls into view (`src/scripts/diagram-draw.ts`, CSS in `Diagram.astro`),
+pages cross-fade with cross-document view transitions (plain CSS in
+`global.css`), and the portrait warms from near-greyscale to colour on hover.
+With `prefers-reduced-motion: reduce` none of it runs, and if the draw-in
+script fails, diagrams simply show complete.
+
 ## License
 
 Code is under the [MIT License](LICENSE). The site's content (writing, case
-studies, diagrams, resume) is © Mathankumar Jayachandran, all rights reserved.
+studies, diagrams, portrait, resume) is © Mathankumar Jayachandran, all
+rights reserved. The Geist fonts in `src/lib/og/fonts/` are under the SIL Open
+Font License (`OFL.txt` there).
 See [LICENSE](LICENSE) for exactly which files are which.

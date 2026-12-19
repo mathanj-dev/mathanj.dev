@@ -1,5 +1,6 @@
 ---
 import PagePlaceholder from "@/components/layout/PagePlaceholder.astro";
+import Portrait from "@/components/media/Portrait.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
@@ -10,5 +11,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
   <PagePlaceholder
     title="About"
     summary="Background, education, how I work and what I'm aiming for next."
-  />
+  >
+    <Portrait slot="before" size={200} priority />
+  </PagePlaceholder>
 </BaseLayout>

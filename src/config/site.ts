@@ -8,9 +8,9 @@ export const site = {
   headline: "Backend & Platform Engineer · Tech Lead",
   /** One line under the author name at the end of every post. */
   bio: "Backend and platform engineer, tech lead on regulated life-sciences software.",
-  /** Shown in the author box until there is a photo. */
-  initials: "MJ",
   location: "Coimbatore, India",
+  /** Shown beside the location in the home page byline. */
+  availability: "open to remote and relocation",
   locale: "en",
   /**
    * Until launch, every page asks search engines not to index it, so preview

@@ -81,7 +81,8 @@ const links = nav.map((item) => ({
 
 <style>
   .site-header {
-    border-bottom: 1px solid var(--color-line);
+    /* Held still during the page cross-fade (global.css). */
+    view-transition-name: site-header;
   }
 
   .bar {
@@ -110,7 +111,7 @@ const links = nav.map((item) => ({
     flex: none;
     width: 10px;
     height: 10px;
-    border-radius: 2px;
+    border-radius: 50%;
     background: var(--color-accent);
   }
 
@@ -119,9 +120,7 @@ const links = nav.map((item) => ({
   }
 
   .brand-short {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: var(--text-meta);
+    font-weight: 600;
   }
 
   ul {
@@ -146,15 +145,19 @@ const links = nav.map((item) => ({
     align-items: center;
     min-height: var(--tap-target);
     padding-inline: var(--space-2);
+    color: var(--color-muted);
     text-decoration: none;
+  }
+
+  .nav-inline a:hover,
+  .menu-sheet a:hover {
+    color: var(--color-ink);
   }
 
   .nav-inline a[aria-current],
   .menu-sheet a[aria-current] {
-    text-decoration: underline;
-    text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 8px;
+    color: var(--color-ink);
+    font-weight: 500;
   }
 
   .actions {
@@ -173,7 +176,7 @@ const links = nav.map((item) => ({
     min-height: var(--tap-target);
     padding-inline: var(--space-3);
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--color-ink);
     font-weight: 500;
@@ -223,6 +226,10 @@ const links = nav.map((item) => ({
   }
 
   @media (min-width: 45em) {
+    .actions :global(.resume) {
+      padding-inline: var(--space-4);
+    }
+
     .nav-inline {
       display: block;
     }

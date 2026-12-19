@@ -1,7 +1,8 @@
 ---
 /**
- * A labelled box: the main shape of every diagram. `accent` marks the one
- * component the diagram is about (orange outline, at most one per diagram).
+ * A labelled node: the main shape of every diagram, a pill (corners capped
+ * at 20 units for taller nodes). `accent` marks the one component the
+ * diagram is about (filled with the accent colour, at most one per diagram).
  * Coordinates are in the parent SVG's viewBox units.
  */
 interface Props {
@@ -18,10 +19,11 @@ interface Props {
 const { x, y, w, h, label, sub, accent = false } = Astro.props;
 const cx = x + w / 2;
 const cy = y + h / 2;
+const radius = Math.min(h / 2, 20);
 ---
 
 <g class:list={["dg-box", { "dg-box--accent": accent }]}>
-  <rect x={x} y={y} width={w} height={h} rx={accent ? 8 : 6}></rect>
+  <rect x={x} y={y} width={w} height={h} rx={radius}></rect>
   {sub ? (
     <>
       <text x={cx} y={cy - 3} text-anchor="middle" class="dg-label">

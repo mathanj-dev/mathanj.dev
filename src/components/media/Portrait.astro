@@ -1,0 +1,65 @@
+---
+/**
+ * Mathan's portrait, in full colour with no frame. `round` crops it to a
+ * circle, for the small byline on the home page and under posts; otherwise
+ * it gets soft 24px corners.
+ *
+ * Astro makes AVIF and WebP at 1x and 2x of `size` from the JPEG master
+ * (see scripts/prepare-portrait.ts for how the master was edited).
+ *
+ * `priority` is for the one above-the-fold use on a page (the home hero):
+ * it loads eagerly at high priority instead of lazily.
+ */
+import { Picture } from "astro:assets";
+import portrait from "@/assets/portrait.jpg";
+import { site } from "@/config/site";
+
+interface Props {
+  /** Rendered width and height in CSS pixels. */
+  size: number;
+  priority?: boolean;
+  /** A circle instead of a rounded square. */
+  round?: boolean;
+}
+
+const { size, priority = false, round = false } = Astro.props;
+---
+
+<div
+  class:list={["portrait", { "portrait--round": round }]}
+  style={`--portrait-size: ${size}px`}
+>
+  <Picture
+    src={portrait}
+    alt={`Portrait of ${site.name}`}
+    widths={[size, size * 2]}
+    sizes={`${size}px`}
+    width={size}
+    height={size}
+    formats={["avif", "webp"]}
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : "auto"}
+    decoding="async"
+  />
+</div>
+
+<style>
+  .portrait {
+    width: min(100%, var(--portrait-size));
+    flex: none;
+  }
+
+  .portrait :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-portrait, 24px);
+    background: var(--color-panel);
+  }
+
+  .portrait--round :global(img) {
+    border-radius: 50%;
+  }
+</style>

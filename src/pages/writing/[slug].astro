@@ -56,7 +56,7 @@ if (related?.data.draft && !includeDrafts) {
 }
 ---
 
-<BaseLayout title={data.title} description={data.description}>
+<BaseLayout title={data.title} description={data.description} ogType="article">
   <article class="container post" aria-labelledby="post-title">
     <header class="post__head">
       {data.draft && (

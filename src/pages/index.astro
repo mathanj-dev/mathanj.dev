@@ -4,6 +4,7 @@
  * diagram, featured case studies, recent writing) in the remaining-pages
  * milestone.
  */
+import Portrait from "@/components/media/Portrait.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { site } from "@/config/site";
 ---
@@ -12,8 +13,16 @@ import { site } from "@/config/site";
   description={`${site.name}, ${site.headline}. Portfolio and engineering writing, coming soon.`}
 >
   <section class="hero container" aria-labelledby="hero-title">
+    <div class="byline">
+      <Portrait size={72} round priority />
+      <div>
+        <p class="byline__role">{site.headline}</p>
+        <p class="byline__place">
+          {site.location} · {site.availability}
+        </p>
+      </div>
+    </div>
     <h1 id="hero-title">{site.name}</h1>
-    <p class="headline">{site.headline}</p>
     <p class="status">
       Case studies and engineering writing are on their way. This page is a
       placeholder while the site is built.
@@ -24,27 +33,39 @@ import { site } from "@/config/site";
 <style>
   .hero {
     display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-section);
+  }
+
+  .byline {
+    display: flex;
+    align-items: center;
     gap: var(--space-4);
-    padding-block: var(--space-section) 0;
+    font-size: var(--text-ui);
+  }
+
+  .byline__role {
+    font-weight: 500;
+  }
+
+  .byline__place {
+    color: var(--color-muted);
   }
 
   h1 {
     font-size: var(--text-display);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-display);
-    max-width: 18ch;
-  }
-
-  .headline {
-    font-size: var(--text-section);
-    letter-spacing: var(--tracking-section);
-    font-weight: 500;
+    font-weight: 600;
+    max-width: 14ch;
   }
 
   .status {
-    max-width: 60ch;
-    color: var(--color-muted);
-    font-size: var(--text-prose);
+    max-width: 52ch;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-line);
+    font-size: var(--text-lede);
     line-height: var(--leading-prose);
+    color: var(--color-muted);
   }
 </style>

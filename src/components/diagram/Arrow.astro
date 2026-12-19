@@ -56,7 +56,7 @@ if (both) heads.push(head(points[1], points[0]));
 ---
 
 <g class:list={["dg-arrow", { "dg-arrow--accent": accent }]}>
-  <path d={d}></path>
+  <path d={d} pathLength="1"></path>
   {heads.map((p) => (
     <polygon points={p} />
   ))}
