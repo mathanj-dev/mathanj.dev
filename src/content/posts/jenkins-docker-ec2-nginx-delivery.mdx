@@ -1,0 +1,246 @@
+---
+title: "From manual deploys to a Jenkins pipeline, and a domain move behind nginx"
+description: Practical notes on a Jenkins, Docker and EC2 pipeline behind nginx and TLS, and on moving a platform to a new domain with permanent redirects.
+date: 2026-12-19
+tags: [Jenkins, Docker, AWS, nginx, CI/CD]
+related: platform-delivery
+draft: false
+---
+
+The platform I work on is still in development, and a development partner uses and tests it. When I started on delivery, deployments were manual: an engineer built the application on their own machine, copied it to the server and restarted it. It worked, but nobody could say for certain which commit was running where, and a deployment was only as good as the person doing it.
+
+I set up a Jenkins pipeline that builds a Docker image for every change and deploys it to an AWS EC2 host, with nginx in front for TLS. Later we moved the whole platform to a new domain. This post covers what I learned from both. The setup is deliberately ordinary, and that is the point: most of the value came from a few rules, not from clever tooling. All names and values in the examples are made up.
+
+## One rule: servers only run images that Jenkins built
+
+Everything else follows from this. If a server can only run an image built by the pipeline from a commit, then:
+
+- the answer to "what is running?" is an image tag, and the tag leads to a commit;
+- nobody's laptop is part of the release process;
+- going back to an earlier version means running an earlier image, not rebuilding old code.
+
+The pipeline itself is short. A push triggers it, a failing build or test stops it, and only a passing build produces an image.
+
+```groovy title="Jenkinsfile · illustrative"
+pipeline {
+  agent any
+  environment {
+    REGISTRY = 'registry.example.com/platform'
+  }
+  stages {
+    stage('Build and test') {
+      steps { sh './gradlew clean build' }
+    }
+    stage('Image') {
+      steps {
+        script {
+          def commit = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim()
+          env.TAG = "${commit}-${env.BUILD_NUMBER}"
+        }
+        sh '''docker build \
+          --label org.opencontainers.image.revision=$GIT_COMMIT \
+          -t $REGISTRY/app:$TAG .'''
+        withCredentials([usernamePassword(credentialsId: 'registry',
+            usernameVariable: 'REG_USER', passwordVariable: 'REG_PASS')]) {
+          sh 'echo "$REG_PASS" | docker login registry.example.com -u "$REG_USER" --password-stdin'
+          sh 'docker push $REGISTRY/app:$TAG'
+        }
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sshagent(['deploy-key']) {
+          sh 'ssh deploy@app-host.example.com "/opt/app/deploy.sh $TAG"'
+        }
+      }
+    }
+  }
+}
+```
+
+### Tag images so they lead back to a commit
+
+Tag every image with something unique to the build, such as the short commit hash plus the build number. Don't deploy `latest`. It points at a different image every time, so it tells you nothing about what is running, and it makes going back to the previous version a guessing game. A label with the full commit hash also lets you ask a running container where it came from:
+
+```bash title="Which commit is this container running? · illustrative"
+docker inspect app \
+  --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}'
+```
+
+### Keep the deploy step on the server small
+
+The deploy stage connects to the host over SSH, pulls the new image and restarts the container with it. I prefer a small script on the host over a long command inside the Jenkinsfile, because the script can be read, tested and run by hand on the server when something goes wrong.
+
+```bash title="/opt/app/deploy.sh · illustrative"
+#!/usr/bin/env bash
+set -euo pipefail
+TAG="$1"
+IMAGE="registry.example.com/platform/app:$TAG"
+
+docker pull "$IMAGE"
+docker rm -f app 2>/dev/null || true
+docker run -d --name app --restart unless-stopped \
+  --env-file /opt/app/app.env \
+  -p 127.0.0.1:8080:8080 \
+  "$IMAGE"
+echo "$TAG" > /opt/app/current-tag
+```
+
+Two details in that script matter more than they look.
+
+**Publish the port on localhost only.** A plain `-p 8080:8080` listens on every interface of the host, and Docker adds its own firewall rules for published ports, which can get around host firewall tools such as ufw. With nginx on the same host, the application only needs to be reachable from `127.0.0.1`. On EC2 the security group should still only open 80 and 443, but it shouldn't be the only thing keeping the application port private.
+
+**Write down what you deployed.** Recording the tag on the host costs one line, and it is the starting point for a rollback (more on that below).
+
+## Keep secrets out of Git and out of the image
+
+The application needs database passwords and keys. None of them belong in the repository, and none of them belong in the image, because anyone who can pull an image can read everything baked into it.
+
+- Credentials the pipeline needs live in the Jenkins credential store and are only exposed inside a `withCredentials` block.
+- Credentials the application needs live in an environment file on the server, readable only by the deploy user, and are passed to the container when it starts.
+
+Two mistakes are worth checking for:
+
+- **Secrets in `ARG` or `ENV` in a Dockerfile.** They end up in the image's metadata or layer history, where `docker history` will show them.
+- **Groovy string interpolation of secrets in a Jenkinsfile.** In `sh "... ${REG_PASS}"` (double quotes) Groovy puts the secret into the command line itself. Use single quotes, as in the example above, so the shell reads it from the environment instead. Jenkins warns about this in the build log, and the warning is worth acting on.
+
+## nginx in front, the application behind
+
+nginx runs on the host as a reverse proxy. It terminates TLS, routes each address to the right container and adds the forwarding headers. The application containers only speak plain HTTP on a private port and don't need to know which domain they are served on.
+
+```nginx title="Serving the platform · illustrative"
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name app.example.com;
+
+    ssl_certificate     /etc/ssl/app.example.com/fullchain.pem;
+    ssl_certificate_key /etc/ssl/app.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    }
+}
+
+server {
+    listen 80;
+    server_name app.example.com;
+    return 301 https://$host$request_uri;
+}
+```
+
+The forwarding headers are not optional decoration. Behind a proxy that ends TLS, the application sees plain HTTP from `127.0.0.1`. Without the original host and protocol it can build login callbacks, redirects and cookies for the wrong address. I wrote about how that affects single sign-on in [the post on Keycloak and Kerberos](/writing/keycloak-kerberos-oidc-sso).
+
+This split paid off later. Because certificates, redirects and routing all live in nginx, moving to a new domain was a proxy change, not an application change.
+
+## Moving to a new domain without breaking links
+
+People had bookmarks, saved links and configured integrations pointing at the old addresses, and the move couldn't take the platform away from the people testing it. So it wasn't a cutover. The new domain went live next to the old one, and the old addresses started answering with permanent redirects.
+
+```nginx title="Redirecting the old domain · illustrative"
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name app.old-example.com;
+
+    # The old name still needs a valid certificate (see below)
+    ssl_certificate     /etc/ssl/app.old-example.com/fullchain.pem;
+    ssl_certificate_key /etc/ssl/app.old-example.com/privkey.pem;
+
+    return 301 https://app.example.com$request_uri;
+}
+```
+
+These are the points I'd check on any domain move.
+
+### Keep the path and the query string
+
+Redirect each old address to the same page on the new domain, not to the home page. `$request_uri` carries the full path and query string, so a deep link to a record still lands on that record.
+
+### The old domain still needs a certificate
+
+This one is easy to forget. A browser opening `https://app.old-example.com/...` has to finish the TLS handshake before it can read the redirect. If the old certificate expires, users get a certificate error instead of a redirect. Keep certificates for the old names valid for as long as you keep the redirects, which should be longer than you think.
+
+### A 301 is cached, so test before you make it permanent
+
+Browsers cache permanent redirects, sometimes for a long time, and you can't take one back from a user's browser once they have followed it. Check every rule with curl before switching it on, and consider a temporary `302` while you are still verifying.
+
+```bash title="Check a redirect without following it · illustrative"
+curl -sI 'https://app.old-example.com/records/42?tab=history'
+# HTTP/2 301
+# location: https://app.example.com/records/42?tab=history
+```
+
+### Watch out for non-GET requests
+
+A browser that follows a 301 may turn a POST into a GET. That is harmless for people clicking links, but an integration that posts to the old address can silently lose its request body. If anything sends POST or PUT requests to the old domain, redirect those paths with `308`, which keeps the method and the body. Better still, find those integrations and update them, because a redirect is a bridge, not a permanent home.
+
+### List everything that knows the old name
+
+nginx is the easy part. The domain also hides in places a proxy change won't fix:
+
+- login redirect URIs and allowed origins registered with the identity provider;
+- Kerberos service principals and keytabs, which are tied to the exact host name (we had to regenerate ours);
+- the application's own configured base URL, used in emails and generated links;
+- cookies that were set for the old domain, which simply won't be sent to the new one, so users sign in once more;
+- CORS settings, webhooks and anything configured in a partner's system.
+
+Make that list before the move, not during it. Lowering the DNS record's TTL a day or two ahead also makes the switch, and any correction, take effect faster.
+
+## Certificates: renew in one place and check expiry
+
+With every address terminating at nginx, certificates live in one place. Whatever issues them, renewal should be automatic, and nginx should only be reloaded after its configuration passes a test:
+
+```bash title="Reload safely after a renewal · illustrative"
+nginx -t && systemctl reload nginx
+```
+
+Automatic renewal still fails sometimes, quietly. A check that reads the expiry date from the live endpoint, run on a schedule, catches it before users do:
+
+```bash title="When does the served certificate expire? · illustrative"
+echo | openssl s_client -connect app.example.com:443 \
+  -servername app.example.com 2>/dev/null \
+  | openssl x509 -noout -enddate
+```
+
+Run it against the old domain too, for as long as the redirects are in place.
+
+## What I'd add from the start: a health check and a rollback
+
+The pipeline knew how to deploy a new image, but going back to the previous one was still a manual job. That is the part I would build on day one next time, because it is cheap once images are tagged per build.
+
+First, a deployment isn't finished when the container starts. It is finished when the application answers. A health check after the restart turns "the container is up" into "the application works":
+
+```bash title="Wait for the application to answer · illustrative"
+for i in $(seq 1 30); do
+  curl -fsS http://127.0.0.1:8080/health >/dev/null && exit 0
+  sleep 5
+done
+echo "Application did not become healthy" >&2
+exit 1
+```
+
+Second, the deploy script should keep the previous tag before it records the new one. A rollback is then the same deploy script run with the last good tag, as a Jenkins job anyone on the team can start. No rebuild, no guessing which commit was good, because the previous image is still in the registry.
+
+```bash title="Keep the previous tag · illustrative"
+cp /opt/app/current-tag /opt/app/previous-tag 2>/dev/null || true
+# ...pull and run the new image...
+# On a failed health check:
+/opt/app/deploy.sh "$(cat /opt/app/previous-tag)"
+```
+
+## A short checklist
+
+If I were setting this up again on a new project, this is the order I'd do it in:
+
+- A pipeline that builds and tests every push, and stops on failure.
+- Images tagged per build and labelled with their commit. No `latest` in deployments.
+- Secrets in the CI credential store and on the server, never in Git, a Dockerfile or the image.
+- Application ports published on localhost only, with nginx in front for TLS and routing.
+- A health check after every deployment, and a one-step rollback to the previous tag.
+- For a domain move: both domains served during the overlap, redirects that keep the path, valid certificates on the old names, a list of every system that knows the old name, and every rule tested with curl first.
+
+None of it needs a big platform team. It needs the rules written down early, before the manual way becomes the way things are done.
