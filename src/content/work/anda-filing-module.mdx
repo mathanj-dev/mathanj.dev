@@ -16,50 +16,60 @@ draft: true
 
 A module for preparing Abbreviated New Drug Application (ANDA) filings on a life-sciences SaaS platform. I was the lead developer and designed its data model.
 
-<ContentSlot label="Overview">
-  Two or three more sentences in your words: who uses the module and what it
-  produces.
-</ContentSlot>
+An ANDA is how a generic drug manufacturer asks the US FDA for approval to market a generic version of an approved drug. Regulatory affairs teams use the module to fill in the filing's data, attach the supporting documents to the right sections, and produce the filing output from it, instead of assembling it by hand from spreadsheets and folders.
 
 ## Problem
 
-<ContentSlot label="Problem">
-  How filings were prepared before, and what made that slow or error-prone.
-</ContentSlot>
+An ANDA follows the Common Technical Document (CTD) structure: a deep tree of numbered sections covering administrative information, summaries, quality and manufacturing data, and bioequivalence studies. The same facts, such as the product, its strengths, the reference drug and the manufacturing sites, appear in many of those sections.
+
+Prepared by hand, that means the same data is typed into many places and drifts out of step, nobody can easily see which required sections are still missing, and every later amendment starts again from copies of files. For a regulated filing, a mismatch between sections is not a typo. It can lead to questions from the agency and delay the review.
 
 ## Architecture
 
-<ContentSlot label="Architecture">
-  The main entities of the data model and how they relate, and how documents and
-  data come together into a filing. The diagram is redrawn from your answer.
-</ContentSlot>
+The idea behind the data model is **enter each fact once, and build the filing from the data rather than from documents.**
+
+1. A regulatory user creates an application for a product, and opens a submission under it: the original filing, or a later amendment.
+2. Shared facts, such as product details, strengths, the reference drug and manufacturing sites, are entered once at the application level.
+3. The module presents the submission as the CTD section tree. In each section the user fills in structured data and attaches supporting documents, and sections refer to the shared facts instead of copying them.
+4. Before producing the output, completeness checks list the required sections and fields that are still empty.
+5. The module produces the filing output from the stored data, arranged by CTD section.
+6. Each submission is kept as it was produced. An amendment starts from the previous submission, so only what changed has to be edited.
+
+Everything lives in PostgreSQL, defined as Moqui entities, and the module's logic runs as Moqui services in Java and Groovy.
+
+<Decision title="Why the section structure is data, not code">
+
+The CTD section tree is stored as reference data: each section has its number, its title, its parent and whether it is required. The alternative was a dedicated entity and screen per section, which is simpler to start with but means a schema change and a release whenever a heading or a requirement changes.
+
+Keeping the structure as data meant one generic way to store, check and produce any section, and kept the number of entities small. The cost is that section-specific rules need their own place to live, which is why the completeness checks were built as services rather than as database constraints.
+
+</Decision>
 
 ## My responsibilities
 
-<ContentSlot label="My responsibilities">
-  What leading development meant here: design, task split, reviews, and who else
-  was on the team.
-</ContentSlot>
+- Designed the data model: applications, submissions, the section tree, shared product data, and the link between sections, data and documents.
+- Led development of the module: split the work into tasks for the team, reviewed their code, and kept the implementation consistent with the data model.
+- Built the core services that check a submission for completeness and produce the filing output.
+- Worked with the people who knew the regulatory process to turn their requirements into entities and rules.
 
 ## Challenges
 
-<ContentSlot label="Challenges">
-  For example: modelling regulatory structures that change, versioning
-  submissions, or linking data to documents.
-</ContentSlot>
+- **A deep, changing structure.** The CTD has many levels of numbered sections, and the agency's guidance on what a filing must contain changes over time.
+- **The same facts in many places.** Product details, strengths and sites appear in several sections, and they must match everywhere.
+- **Filings change after the first submission.** Amendments follow the original filing, and the earlier versions must stay exactly as they were sent.
+- **Knowing when a filing is complete.** With dozens of sections, it was hard to see what was still missing before producing the output.
 
 ## Solutions
 
-<ContentSlot label="Solutions">How each challenge was solved.</ContentSlot>
+- **Section tree as reference data.** Sections are rows, not tables, so a new or renamed heading is a data change, not a schema change.
+- **Shared facts entered once.** Facts that appear in many sections live at the application level, and sections refer to them, so a correction is made in one place.
+- **Submissions kept as they were produced.** Each submission is a record of its own. An amendment is a new submission that starts from the previous one, and earlier ones are not edited.
+- **Completeness checks before output.** A service walks the section tree and lists the required sections and fields that are still empty, so users fix gaps before the output is produced, not after.
 
 ## Outcome
 
-<ContentSlot label="Outcome">
-  A real result, even approximate. No number appears until you give one.
-</ContentSlot>
+The module is in production on the platform. Regulatory users prepare their ANDA filing data in one place, and the filing output is produced from that data instead of being assembled by hand.
 
 ## What I'd do differently
 
-<ContentSlot label="What I'd do differently">
-  One or two honest lessons.
-</ContentSlot>
+**Work from a real, complete filing from the first week.** The data model was shaped section by section from requirements. Mapping one full, real filing onto the model early would have shown sooner which facts are shared across sections and which rules each section really needs.
